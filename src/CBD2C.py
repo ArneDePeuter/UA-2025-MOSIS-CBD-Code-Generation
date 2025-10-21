@@ -60,8 +60,8 @@ class CBD2C:
         blocks: list[BaseBlock] = self.cbd.flattened().getBlocks()
         for block in blocks:
             if isinstance(block, DelayBlock):
-                # ic_block = block.getInputPortByName("IC").getIncoming().source.block
-                # graph.add_edge(ic_block, block)
+                ic_block = block.getInputPortByName("IC").getIncoming().source.block
+                graph.add_edge(ic_block, block)
                 continue
             input_ports: list[Port] = block.getInputPorts()
             for input_port in input_ports:
@@ -86,7 +86,7 @@ class CBD2C:
         source_block = incoming.source.block
         source_port = incoming.source.name
         source_idx = self._get_signal_index(source_block, source_port)
-        return f"state.signals[{source_idx}][state.current_idx]"
+        return f"state->signals[{source_idx}][state->current_idx]"
     
     def generate(self, output_file=None):
         """
