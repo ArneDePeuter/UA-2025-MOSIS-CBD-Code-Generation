@@ -1,0 +1,8 @@
+/* CBD State Structure */
+typedef struct {
+    double signals[NUM_SIGNALS][HISTORY_SIZE];  /* Signal values with history */
+    int current_idx;      /* Ring buffer index for current values */
+    double time;          /* Current simulation time */
+    double delta_t;       /* Time step size */
+    int iteration;        /* Current iteration number */
+} CBDState;

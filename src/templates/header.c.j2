@@ -1,0 +1,19 @@
+/* 
+ * Generated C code for CBD model: {{ model_name }}
+ *
+ * This code was automatically generated from a pyCBD model.
+ *
+ * Compilation: gcc -o cbd_sim cbd_sim.c -lm
+ * Usage: ./cbd_sim [num_iterations] [delta_t] [trace_file]
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+/* Configuration */
+#define MAX_ITERATIONS 1000
+#define DEFAULT_DELTA_T 1.0
+#define HISTORY_SIZE {{ history_size }}
+#define NUM_SIGNALS {{ num_signals }}

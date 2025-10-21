@@ -1,0 +1,51 @@
+/* Main simulation function */
+int main(int argc, char* argv[]) {
+    /* Parse command line arguments */
+    int num_iterations = MAX_ITERATIONS;
+    double delta_t = DEFAULT_DELTA_T;
+    FILE* trace_file = NULL;
+
+    if (argc > 1) num_iterations = atoi(argv[1]);
+    if (argc > 2) delta_t = atof(argv[2]);
+    if (argc > 3) {
+        trace_file = fopen(argv[3], "w");
+        if (!trace_file) {
+            fprintf(stderr, "Error: Cannot open trace file '%s'\n", argv[3]);
+            return 1;
+        }
+    } else {
+        trace_file = stdout;
+    }
+
+    /* Initialize CBD state */
+    CBDState state;
+    cbd_init(&state, delta_t);
+
+    /* Write CSV header */
+    fprintf(trace_file, "{{ header_line }}\n");
+
+    /* Simulation loop */
+    for (int iter = 0; iter < num_iterations; iter++) {
+        /* Execute one step */
+        cbd_step(&state);
+
+        /* Write trace data */
+        fprintf(trace_file, "%d,%f", state.iteration, state.time);
+        {% for idx in signal_indices %}
+        fprintf(trace_file, ",%f", state.signals[{{ idx }}][state.current_idx]);
+        {% endfor %}
+        fprintf(trace_file, "\n");
+
+        /* Advance time and ring buffer */
+        state.time += state.delta_t;
+        state.current_idx = (state.current_idx + 1) % HISTORY_SIZE;
+    }
+
+    /* Cleanup */
+    if (trace_file != stdout) {
+        fclose(trace_file);
+    }
+
+    printf("Simulation complete: %d iterations\n", num_iterations);
+    return 0;
+}
