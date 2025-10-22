@@ -1,4 +1,4 @@
-if fabs({{ in_refs["IN1"] }}) < attrs["tolerance"] {
+if (fabs({{ in_refs["IN1"] }}) < {{ attrs["_tolerance"]}}) {
     fprintf(stderr, "Error: Division by zero in InverterBlock ID {{ block_name }}\n");
     exit(1);
 }

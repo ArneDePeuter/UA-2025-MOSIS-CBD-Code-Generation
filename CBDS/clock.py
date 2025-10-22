@@ -7,13 +7,13 @@ from pyCBD.lib.std import *
 
 
 class Clock(CBD):
-    def __init__(self, block_name, delta_t):
+    def __init__(self, block_name, t0, delta_t):
         super().__init__(block_name, input_ports=[], output_ports=['t'])
 
         # Create the Blocks
         self.addBlock(ConstantBlock("const1", value=(delta_t)))
         self.addBlock(AdderBlock("adder", numberOfInputs=(2)))
-        self.addBlock(ConstantBlock("const2", value=(0)))
+        self.addBlock(ConstantBlock("const2", value=(t0)))
         self.addBlock(DelayBlock("delay"))
 
         # Create the Connections

@@ -11,22 +11,22 @@ class ForwardsEuler(CBD):
         super().__init__(block_name, input_ports=['IN1', 'IC'], output_ports=['OUT1'])
 
         # Create the Blocks
-        self.addBlock(ConstantBlock("dnvtjxIeIjs3sMidZvzb-26", value=delta_t))
-        self.addBlock(ConstantBlock("LvWKOm_Kc9Ttced6Q7hS-1", value=(0)))
-        self.addBlock(DelayBlock("LvWKOm_Kc9Ttced6Q7hS-3"))
-        self.addBlock(ProductBlock("LvWKOm_Kc9Ttced6Q7hS-9", numberOfInputs=(2)))
-        self.addBlock(DelayBlock("LvWKOm_Kc9Ttced6Q7hS-15"))
-        self.addBlock(AdderBlock("LvWKOm_Kc9Ttced6Q7hS-20", numberOfInputs=(2)))
+        self.addBlock(ConstantBlock("delta_t", value=(delta_t)))
+        self.addBlock(ConstantBlock("zero", value=(0)))
+        self.addBlock(DelayBlock("delay_input"))
+        self.addBlock(ProductBlock("prod", numberOfInputs=(2)))
+        self.addBlock(DelayBlock("delay_sum"))
+        self.addBlock(AdderBlock("sum", numberOfInputs=(2)))
 
         # Create the Connections
-        self.addConnection("IN1", "LvWKOm_Kc9Ttced6Q7hS-3", input_port_name='IN1')
-        self.addConnection("IC", "LvWKOm_Kc9Ttced6Q7hS-15", input_port_name='IC')
-        self.addConnection("LvWKOm_Kc9Ttced6Q7hS-1", "LvWKOm_Kc9Ttced6Q7hS-3", output_port_name='OUT1', input_port_name='IC')
-        self.addConnection("LvWKOm_Kc9Ttced6Q7hS-3", "LvWKOm_Kc9Ttced6Q7hS-9", output_port_name='OUT1', input_port_name='IN2')
-        self.addConnection("dnvtjxIeIjs3sMidZvzb-26", "LvWKOm_Kc9Ttced6Q7hS-9", output_port_name='OUT1', input_port_name='IN1')
-        self.addConnection("LvWKOm_Kc9Ttced6Q7hS-15", "LvWKOm_Kc9Ttced6Q7hS-20", output_port_name='OUT1', input_port_name='IN1')
-        self.addConnection("LvWKOm_Kc9Ttced6Q7hS-9", "LvWKOm_Kc9Ttced6Q7hS-20", output_port_name='OUT1', input_port_name='IN2')
-        self.addConnection("LvWKOm_Kc9Ttced6Q7hS-20", "OUT1", output_port_name='OUT1')
-        self.addConnection("LvWKOm_Kc9Ttced6Q7hS-20", "LvWKOm_Kc9Ttced6Q7hS-15", output_port_name='OUT1', input_port_name='IN1')
+        self.addConnection("IN1", "delay_input", input_port_name='IN1')
+        self.addConnection("IC", "delay_sum", input_port_name='IC')
+        self.addConnection("zero", "delay_input", output_port_name='OUT1', input_port_name='IC')
+        self.addConnection("delay_input", "prod", output_port_name='OUT1', input_port_name='IN2')
+        self.addConnection("delta_t", "prod", output_port_name='OUT1', input_port_name='IN1')
+        self.addConnection("delay_sum", "sum", output_port_name='OUT1', input_port_name='IN1')
+        self.addConnection("prod", "sum", output_port_name='OUT1', input_port_name='IN2')
+        self.addConnection("sum", "OUT1", output_port_name='OUT1')
+        self.addConnection("sum", "delay_sum", output_port_name='OUT1', input_port_name='IN1')
 
 

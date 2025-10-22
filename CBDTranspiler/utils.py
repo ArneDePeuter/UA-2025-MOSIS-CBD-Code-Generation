@@ -4,7 +4,7 @@ import subprocess
 import pandas as pd
 import numpy as np
 
-def c_simulate(cbd, times):
+def c_simulate(cbd, times, csv_suffix=""):
     cbd_type = type(cbd)
     c_file = f"./c_scripts/{cbd_type.__name__}.c"
     exe_file = f"./c_scripts/{cbd_type.__name__}.out"
@@ -13,11 +13,11 @@ def c_simulate(cbd, times):
     cbd2c.generate(output_file=c_file)
 
     # Compile the C code
-    compile_command = ["gcc", c_file, "-o", exe_file]
+    compile_command = ["gcc", c_file, "-o", exe_file, "-lm"]
     subprocess.run(compile_command, check=True)
 
     # Run the compiled executable
-    csv_filename = f"./simulation_results/{cbd_type.__name__}C.csv"
+    csv_filename = f"./simulation_results/{cbd_type.__name__}C{csv_suffix}.csv"
     run_command = [exe_file, str(times), str(1.0), csv_filename]
     subprocess.run(run_command, check=True)
 
@@ -26,7 +26,7 @@ def c_simulate(cbd, times):
 
     return csv_filename
 
-def py_simulate(cbd, times):
+def py_simulate(cbd, times, csv_suffix=""):
     cbd = cbd.flattened()
     sim = Simulator(cbd)
     sim.run(times)
@@ -50,7 +50,7 @@ def py_simulate(cbd, times):
     for i in range(times):
         lines.append(",".join(str(csv[key][i]) if i < len(csv[key]) else "NULL" for key in csv.keys()))
 
-    csv_filename = f"./simulation_results/{type(cbd).__name__}PY.csv"
+    csv_filename = f"./simulation_results/{type(cbd).__name__}PY{csv_suffix}.csv"
     with open(csv_filename, "w") as f:
         f.write("\n".join(lines))
 

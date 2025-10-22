@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.2.5 Chrome/138.0.7204.251 Electron/37.6.1 Safari/537.36" version="28.2.5">
   <diagram name="Page-1" id="zN1Gtb_oqRu_k60JcMBZ">
-    <mxGraphModel dx="1345" dy="580" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1665" dy="843" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -53,7 +53,7 @@
             </mxGeometry>
           </mxCell>
         </object>
-        <object label="%symbol%" placeholders="1" block_name="" class_name="ConstantBlock" symbol="&amp;#916;t" id="dnvtjxIeIjs3sMidZvzb-26">
+        <object label="%symbol%" placeholders="1" block_name="delta_t" class_name="ConstantBlock" symbol="&amp;#916;t" id="dnvtjxIeIjs3sMidZvzb-26">
           <mxCell style="ellipse;whiteSpace=wrap;html=1;comic=0;fillColor=#ffffff;fontSize=24;align=center;allowArrows=0;connectable=0;container=1;collapsible=0;recursiveResize=1;direction=west;resizable=0;metaEdit=1;" parent="dnvtjxIeIjs3sMidZvzb-3" vertex="1">
             <mxGeometry x="9" y="30" width="80" height="80" as="geometry" />
           </mxCell>
@@ -65,7 +65,7 @@
             </mxGeometry>
           </mxCell>
         </object>
-        <object label="%value%" placeholders="1" value="0" block_name="" class_name="ConstantBlock" id="LvWKOm_Kc9Ttced6Q7hS-1">
+        <object label="%value%" placeholders="1" value="0" block_name="zero" class_name="ConstantBlock" id="LvWKOm_Kc9Ttced6Q7hS-1">
           <mxCell style="ellipse;whiteSpace=wrap;html=1;comic=0;fillColor=#ffffff;fontSize=24;align=center;allowArrows=0;connectable=0;container=1;collapsible=0;recursiveResize=1;direction=west;resizable=0;metaEdit=1;" parent="dnvtjxIeIjs3sMidZvzb-3" vertex="1">
             <mxGeometry x="19" y="505" width="80" height="80" as="geometry" />
           </mxCell>
@@ -77,7 +77,7 @@
             </mxGeometry>
           </mxCell>
         </object>
-        <object label="%symbol%" placeholders="1" symbol="D" class_name="DelayBlock" block_name="" id="LvWKOm_Kc9Ttced6Q7hS-3">
+        <object label="%symbol%" placeholders="1" symbol="D" class_name="DelayBlock" block_name="delay_input" id="LvWKOm_Kc9Ttced6Q7hS-3">
           <mxCell style="whiteSpace=wrap;html=1;aspect=fixed;comic=0;fillColor=#FFFFFF;fontSize=36;align=center;resizable=0;container=1;collapsible=0;points=[];allowArrows=0;metaEdit=1;connectable=0;" parent="dnvtjxIeIjs3sMidZvzb-3" vertex="1">
             <mxGeometry x="192" y="538" width="80" height="80" as="geometry" />
           </mxCell>
@@ -106,7 +106,7 @@
         <mxCell id="LvWKOm_Kc9Ttced6Q7hS-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="dnvtjxIeIjs3sMidZvzb-3" source="LvWKOm_Kc9Ttced6Q7hS-2" target="LvWKOm_Kc9Ttced6Q7hS-5" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <object label="%symbol%" placeholders="1" symbol="&amp;prod;" class_name="ProductBlock" block_name="" numberOfInputs="2" id="LvWKOm_Kc9Ttced6Q7hS-9">
+        <object label="%symbol%" placeholders="1" symbol="&amp;prod;" class_name="ProductBlock" block_name="prod" numberOfInputs="2" id="LvWKOm_Kc9Ttced6Q7hS-9">
           <mxCell style="whiteSpace=wrap;html=1;aspect=fixed;comic=0;fillColor=#FFFFFF;fontSize=36;align=center;resizable=0;container=1;collapsible=0;points=[];allowArrows=0;spacingTop=-6;metaEdit=1;connectable=0;" parent="dnvtjxIeIjs3sMidZvzb-3" vertex="1">
             <mxGeometry x="382" y="445" width="80" height="80" as="geometry" />
           </mxCell>
@@ -143,7 +143,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <object label="%symbol%" placeholders="1" symbol="D" class_name="DelayBlock" block_name="" id="LvWKOm_Kc9Ttced6Q7hS-15">
+        <object label="%symbol%" placeholders="1" symbol="D" class_name="DelayBlock" block_name="delay_sum" id="LvWKOm_Kc9Ttced6Q7hS-15">
           <mxCell style="whiteSpace=wrap;html=1;aspect=fixed;comic=0;fillColor=#FFFFFF;fontSize=36;align=center;resizable=0;container=1;collapsible=0;points=[];allowArrows=0;metaEdit=1;connectable=0;" parent="dnvtjxIeIjs3sMidZvzb-3" vertex="1">
             <mxGeometry x="382" y="175" width="80" height="80" as="geometry" />
           </mxCell>
@@ -169,7 +169,7 @@
             </mxGeometry>
           </mxCell>
         </object>
-        <object label="%symbol%" placeholders="1" symbol="&amp;sum;" class_name="AdderBlock" block_name="" numberOfInputs="2" id="LvWKOm_Kc9Ttced6Q7hS-20">
+        <object label="%symbol%" placeholders="1" symbol="&amp;sum;" class_name="AdderBlock" block_name="sum" numberOfInputs="2" id="LvWKOm_Kc9Ttced6Q7hS-20">
           <mxCell style="whiteSpace=wrap;html=1;aspect=fixed;comic=0;fillColor=#FFFFFF;fontSize=36;align=center;resizable=0;container=1;collapsible=0;points=[];allowArrows=0;spacingTop=-6;metaEdit=1;connectable=0;" parent="dnvtjxIeIjs3sMidZvzb-3" vertex="1">
             <mxGeometry x="682" y="345" width="80" height="80" as="geometry" />
           </mxCell>

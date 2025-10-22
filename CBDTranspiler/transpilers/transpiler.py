@@ -155,11 +155,11 @@ class Transpiler:
 
         in_names = block.getInputPortNames()
         out_names = block.getOutputPortNames()
-        dunder_prefix = f"_{type(block).__name__}__"
+        dunder_prefix = f"_{type(block).__name__}"
         attrs = {
             n.replace(dunder_prefix, "")
             : getattr(block, n)
-            for n in dir(block) if n.startswith(dunder_prefix)
+            for n in dir(block)
         }
         input_ids = {
             name: self._get_signal_index(block, name)
@@ -196,7 +196,7 @@ class Transpiler:
             tpl_name = f"blocks/{type(block).__name__}.c.j2"
             tpl = self._env.get_template(tpl_name)
         except TemplateNotFound:
-            tpl = self._env.get_template("blocks/DEFAULT.c.j2")
+            tpl = self._env.get_template("blocks/DefaultBlock.c.j2")
 
         return tpl.render(**ctx)
 
