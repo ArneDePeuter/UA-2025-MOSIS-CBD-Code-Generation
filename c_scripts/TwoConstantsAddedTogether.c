@@ -45,10 +45,10 @@ void cbd_init(CBDState* state, double delta_t) {
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: const2 (ConstantBlock) */
-    state->signals[2][state->current_idx] = 5;
     /* Block: const1 (ConstantBlock) */
     state->signals[0][state->current_idx] = 3.7;
+    /* Block: const2 (ConstantBlock) */
+    state->signals[2][state->current_idx] = 5;
     /* Block: adder (AdderBlock) */
     state->signals[1][state->current_idx] =state->signals[0][state->current_idx] + state->signals[2][state->current_idx];
 

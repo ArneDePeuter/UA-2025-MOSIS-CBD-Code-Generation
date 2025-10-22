@@ -19,9 +19,42 @@ The builder successfully generates the graph. For strongly connected component (
 ## Testing and Validation
 
 I used Draw.io to design the diagrams, converting them to Python classes using the `DrawioConvert` library.
-
 I implemented a function to generate a CSV file from the Python simulation results. To test, I executed the C simulation and generated a CSV file from that as well. Another function compares these CSV files by verifying matching headers and checking whether corresponding values fall within a given tolerance.
-
 The diagrams are located in the `CBDS/diagrams` directory. The generated C code can be found in the `c_scripts` directory, and the resulting CSV files are stored in the `simulation_results` directory.
 
-For adding the two constants and the counter, their output were the same in both Python and C simulations. The only difference is precision, one has leading zeros while the other does not, but the values are equal.
+##### Adding two constants:
+
+Drawio Diagram:
+
+![](images/adding_two_constants_drawio.png)
+
+[Generated CBD](./CBDS/two_constants_added_together.py)
+
+[Generated C Code](./c_scripts/TwoConstantsAddedTogether.c)
+
+```
+Simulation complete: 5 iterations
+C and Python simulation results match (within tolerance)!
+Comparison for TwoConstantsAddedTogether: Success
+```
+
+##### Counter:
+
+Drawio Diagram:
+
+![](images/counter_drawio.png)
+
+[Generated CBD](./CBDS/counter.py)
+[Generated C Code](./c_scripts/Counter.c)
+
+```
+Simulation complete: 5 iterations
+C and Python simulation results match (within tolerance)!
+Comparison for Counter: Success
+```
+
+**For adding the two constants and the counter, their output were the same in both Python and C simulations. The only difference is precision, one has leading zeros while the other does not, but the values are equal.**
+
+---
+
+# Part 2: Integration Methods

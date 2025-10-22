@@ -74,7 +74,7 @@ def compare_csv_output(c_filename, py_filename, tol=1e-9):
     # Ensure same shape
     if c_num.shape != py_num.shape:
         print(f"Different shapes: {c_num.shape} vs {py_num.shape}")
-        return
+        return False
 
     # Compute absolute difference
     diff = (c_num - py_num).abs()
@@ -86,14 +86,18 @@ def compare_csv_output(c_filename, py_filename, tol=1e-9):
     # Check if all values are within tolerance
     if (diff.fillna(np.inf) <= tol).all().all():
         print("C and Python simulation results match (within tolerance)!")
+        return True
     else:
         print("C and Python simulation results differ!")
         print(diff[diff > tol].dropna(how="all"))
+        return False
 
 from CBDS.two_constants_added_together import TwoConstantsAddedTogether
 from CBDS.counter import Counter
-c = Counter
-compare_csv_output(
-    c_simulate(c, 5),
-    py_simulate(c, 5)
-)
+
+for cbd in [TwoConstantsAddedTogether, Counter]:
+    success = compare_csv_output(
+        c_simulate(cbd, 5),
+        py_simulate(cbd, 5)
+    )
+    print(f"Comparison for {cbd.__name__}: {'Success' if success else 'Failure'}")
