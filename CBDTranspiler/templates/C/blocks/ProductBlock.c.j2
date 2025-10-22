@@ -1,0 +1,5 @@
+state->signals[{{ out_idx }}][state->current_idx] =
+    {%- for p in inputs -%}
+        {{ input_ref(p) }}{{ " * " if not loop.last }}
+    {%- endfor -%}
+;

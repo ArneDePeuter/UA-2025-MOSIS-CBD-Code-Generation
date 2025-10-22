@@ -1,6 +1,0 @@
-if (state->iteration == 0) {
-    state->signals[{{ out_idx }}][state->current_idx] = {{ ic_ref }};
-} else {
-    state->signals[{{ out_idx }}][state->current_idx] =
-        state->signals[{{ in1_idx }}][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
-}

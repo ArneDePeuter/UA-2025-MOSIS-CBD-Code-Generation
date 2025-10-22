@@ -3,13 +3,13 @@ void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
     {% for comp in components %}
         {% if comp|length == 1 %}
-            /* Block: {{ comp[0].name }} ({{ comp[0].type }}) */
-            {{ render_block(comp[0].obj) | trim }}
+    /* Block: {{ comp[0].name }} ({{ comp[0].type }}) */
+    {{ render_block(comp[0].obj) | trim }}
         {% else %}
-            /* WARNING: Algebraic loop detected (size {{ comp|length }}) */
+    /* WARNING: Algebraic loop detected (size {{ comp|length }}) */
             {% for b in comp %}
-                /* Block: {{ b.name }} ({{ b.type }}) */
-                {{ render_block(b.obj) | trim }}
+    /* Block: {{ b.name }} ({{ b.type }}) */
+    {{ render_block(b.obj) | trim }}
             {% endfor %}
         {% endif %}
     {% endfor %}

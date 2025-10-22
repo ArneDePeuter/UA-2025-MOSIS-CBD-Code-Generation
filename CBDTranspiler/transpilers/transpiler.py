@@ -1,31 +1,33 @@
 from pyCBD.Core import CBD, BaseBlock, Port
 from pyCBD.lib.std import *
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateNotFound
+from pathlib import Path
+from typing import Union, Tuple
 
-from .graph import Graph
+from CBDTranspiler.graph import Graph, GraphBuilder
 
-class CBD2C:
+class Transpiler:
     """
-    Converts a CBD model to standalone C code.
-    
+    Converts a CBD model to a target HLL
+
     Args:
         cbd: The CBD model to convert (will be flattened)
         max_history: Maximum history size needed (default 2 for DelayBlock)
     """
     
-    def __init__(self, cbd: CBD, max_history: int = 2):
+    def __init__(self, cbd: CBD, target: Union[str, Path], max_history: int = 2):
         self.cbd = cbd.flattened()
         self.max_history = max_history
         
         self.signal_map: dict[str, int] = {}
         self._build_signal_map()
         
-        self.dep_graph = self._build_dependency_graph()
-        self.schedule = self.dep_graph.topological_sort()
-        self.algebraic_loops = self.dep_graph.detect_algebraic_loops()
+        self.graph_iter_0, self.graph_iter_n = self._build_dependency_graph()
+        self.schedule = self.graph_iter_0.topological_sort()
+        self.algebraic_loops = self.graph_iter_0.detect_algebraic_loops()
 
         self._env = Environment(
-            loader=FileSystemLoader("./src/templates"),
+            loader=FileSystemLoader(str(target)),
             undefined=StrictUndefined,
             trim_blocks=True,
             lstrip_blocks=True,
@@ -45,7 +47,7 @@ class CBD2C:
                 self.signal_map[signal_name] = idx
                 idx += 1
     
-    def _build_dependency_graph(self) -> Graph[BaseBlock]:
+    def _build_dependency_graph(self) -> Tuple[Graph[BaseBlock], Graph[BaseBlock]]:
         """
         Build a dependency graph for the flattened CBD model.
         
@@ -55,22 +57,23 @@ class CBD2C:
             A dependency graph structure (you decide the representation).
             Examples: adjacency list (dict), adjacency matrix, graph object, etc.
         """
-        graph = Graph[BaseBlock]()
-        
+        builder = GraphBuilder[BaseBlock]()
+
         blocks: list[BaseBlock] = self.cbd.flattened().getBlocks()
         for block in blocks:
             if isinstance(block, DelayBlock):
                 ic_block = block.getInputPortByName("IC").getIncoming().source.block
-                graph.add_edge(ic_block, block)
+                builder.add_edge(ic_block, block, weak=True)
                 continue
             input_ports: list[Port] = block.getInputPorts()
             for input_port in input_ports:
                 incoming = input_port.getIncoming()
                 if incoming is not None:
                     source_block = incoming.source.block
-                    graph.add_edge(source_block, block)
-        return graph
-    
+                    builder.add_edge(source_block, block)
+
+        return builder.build()
+
     def _get_signal_index(self, block, port_name):
         """Get the array index for a block's output port."""
         signal_name = f"{block.getBlockName()}_{port_name}"
@@ -98,7 +101,7 @@ class CBD2C:
         Returns:
             Generated C code as string
         """
-        code = "\n".join([
+        code = "\n\n".join([
             self._generate_header(),
             self._generate_state_struct(),
             self._generate_init_function(),
@@ -169,6 +172,23 @@ class CBD2C:
             n = block.getNumberOfInputs()
             ctx["inputs"] = [f"IN{i}" for i in range(1, n + 1)]
             tpl_name = "blocks/AdderBlock.c.j2"
+        elif isinstance(block, ProductBlock):
+            n = block.getNumberOfInputs()
+            ctx["inputs"] = [f"IN{i}" for i in range(1, n + 1)]
+            tpl_name = "blocks/ProductBlock.c.j2"
+        elif isinstance(block, NegatorBlock):
+            ctx["in1"] = self._get_input_signal_ref(block, "IN1")
+            tpl_name = "blocks/NegatorBlock.c.j2"
+        elif isinstance(block, InverterBlock):
+            ctx["tolerance"] = block._tolerance
+            ctx["in1"] = self._get_input_signal_ref(block, "IN1")
+            tpl_name = "blocks/InverterBlock.c.j2"
+        elif isinstance(block, GenericBlock):
+            pass
+        elif isinstance(block, LessThanBlock):
+            pass
+        elif isinstance(block, EqualsBlock):
+            pass
         elif isinstance(block, DelayBlock):
             ctx["ic_ref"] = self._get_input_signal_ref(block, "IC")
             in1_port = block.getPortConnectedToInput("IN1")
