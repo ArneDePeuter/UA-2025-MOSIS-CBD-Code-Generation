@@ -20,8 +20,8 @@ class Transpiler:
         self.max_history = max_history
         
         self.graph_iter_0, self.graph_iter_n = self._build_dependency_graph()
-        self.schedule = self.graph_iter_0.topological_sort()
-        self.algebraic_loops = self.graph_iter_0.detect_algebraic_loops()
+        self.schedule_0 = self.graph_iter_0.topological_sort()
+        self.schedule_n = self.graph_iter_n.topological_sort()
 
         self._env = Environment(
             loader=FileSystemLoader(str(target)),
@@ -57,9 +57,10 @@ class Transpiler:
 
         return builder.build()
 
-    def template_ctx(self) -> dict:
+    @staticmethod
+    def get_components(schedule: list[list[BaseBlock]]) -> list[list[BaseBlock]]:
         components = []
-        for comp in self.schedule:
+        for comp in schedule:
             items = []
             for blk in comp:
                 if isinstance(blk, BaseBlock) and not isinstance(blk, CBD):
@@ -70,13 +71,19 @@ class Transpiler:
                     })
             if items:
                 components.append(items)
+        return components
+
+    def template_ctx(self) -> dict:
+        components_n = self.get_components(self.schedule_n)
+        components_0 = self.get_components(self.schedule_0)
 
         render_block = self._generate_block_computation
         model_name = self.cbd.getBlockName()
         history_size = self.max_history
 
         return {
-            "components": components,
+            "components_0": components_0,
+            "components_n": components_n,
             "render_block": render_block,
             "model_name": model_name,
             "history_size": history_size,
