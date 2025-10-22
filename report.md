@@ -32,11 +32,17 @@ Drawio Diagram:
 
 [Generated C Code](./c_scripts/TwoConstantsAddedTogether.c)
 
+The script returned this output:
 ```
 Simulation complete: 5 iterations
 C and Python simulation results match (within tolerance)!
 Comparison for TwoConstantsAddedTogether: Success
 ```
+Optionally you can validate the output csv files:
+
+[python output](./simulation_results/TwoConstantsAddedTogetherC.csv)
+
+[C output](./simulation_results/TwoConstantsAddedTogetherPY.csv)
 
 ##### Counter:
 
@@ -45,13 +51,20 @@ Drawio Diagram:
 ![](images/counter_drawio.png)
 
 [Generated CBD](./CBDS/counter.py)
+
 [Generated C Code](./c_scripts/Counter.c)
 
+The script returned this output:
 ```
 Simulation complete: 5 iterations
 C and Python simulation results match (within tolerance)!
 Comparison for Counter: Success
 ```
+Optionally you can validate the output csv files:
+
+[python output](./simulation_results/CounterC.csv)
+
+[C output](./simulation_results/CounterPY.csv)
 
 **For adding the two constants and the counter, their output were the same in both Python and C simulations. The only difference is precision, one has leading zeros while the other does not, but the values are equal.**
 
