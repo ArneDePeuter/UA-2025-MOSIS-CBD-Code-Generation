@@ -134,7 +134,7 @@ class Transpiler:
         Returns:
             Generated C code as string
         """
-        tpl = self._env.get_template("model.c.j2")
+        tpl = self._env.get_template("model.j2")
         code = tpl.render(**self.get_generate_parameters())
 
         if output_file:
