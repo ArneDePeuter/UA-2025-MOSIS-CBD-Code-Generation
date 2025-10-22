@@ -75,3 +75,17 @@ Optionally you can validate the output csv files:
 I implemented the **Forward Euler** and **Backward Euler** CBD blocks. I then created a dedicated block for the function **g**, followed by a CBD block for the **experiment setup**.
 
 For timing, I designed a **custom Clock** block using draw.io. During template generation, I observed a clock embedded inside the state; I removed it as **redundant**. Timing should have a single source of truth, and all behavior should be **encapsulated within CBD blocks**.
+
+After executing the simulation I got following results:
+
+| Experiment         |   Delta t |   Result |       Error |
+|:-------------------|----------:|---------:|------------:|
+| BackwardExperiment |     0.001 |  3.21259 | 9.6896e-05  |
+| BackwardExperiment |     0.01  |  3.21346 | 0.000966896 |
+| BackwardExperiment |     0.1   |  3.22219 | 0.0096989   |
+| ForwardExperiment  |     0.001 |  3.21258 | 8.6896e-05  |
+| ForwardExperiment  |     0.01  |  3.21336 | 0.000870896 |
+| ForwardExperiment  |     0.1   |  3.22123 | 0.0087359   |
+
+Indicating that **Backward Euler** is slightly more accurate than **Forward Euler**, especially at larger time steps.
+And obviously that smaller time steps yield more accurate results for both methods.
