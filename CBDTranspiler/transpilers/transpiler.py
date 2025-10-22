@@ -90,48 +90,8 @@ class Transpiler:
         source_port = incoming.source.name
         source_idx = self._get_signal_index(source_block, source_port)
         return f"state->signals[{source_idx}][state->current_idx]"
-    
-    def generate(self, output_file=None):
-        """
-        Generate C code for the CBD model.
-        
-        Args:
-            output_file: Path to write C file to (None = return as string)
-            
-        Returns:
-            Generated C code as string
-        """
-        code = "\n\n".join([
-            self._generate_header(),
-            self._generate_state_struct(),
-            self._generate_init_function(),
-            self._generate_step_function(),
-            self._generate_main_function(),
-        ])
-        
-        if output_file:
-            with open(output_file, 'w') as f:
-                f.write(code)
-        
-        return code
-    
-    def _generate_header(self) -> str:
-        tpl = self._env.get_template("header.c.j2")
-        return tpl.render(
-            model_name=self.cbd.getBlockName(),
-            history_size=self.max_history,
-            num_signals=len(self.signal_map),
-        )
-    
-    def _generate_state_struct(self):
-        tpl = self._env.get_template("state_struct.c.j2")
-        return tpl.render()
 
-    def _generate_init_function(self):
-        tpl = self._env.get_template("init_function.c.j2")
-        return tpl.render()
-    
-    def _generate_step_function(self):
+    def get_generate_parameters(self) -> dict:
         components = []
         for comp in self.schedule:
             items = []
@@ -145,9 +105,43 @@ class Transpiler:
             if items:
                 components.append(items)
 
-        tpl = self._env.get_template("step_function.c.j2")
+        signal_names = sorted(self.signal_map.keys())
+        header_line = "iteration," + ",".join(signal_names)
+        signal_indices = [self.signal_map[name] for name in signal_names]
+        render_block = self._generate_block_computation
+        model_name = self.cbd.getBlockName()
+        history_size = self.max_history
+        num_signals = len(self.signal_map)
 
-        return tpl.render(components=components, render_block=self._generate_block_computation)
+        return {
+            "components": components,
+            "signal_names": signal_names,
+            "header_line": header_line,
+            "signal_indices": signal_indices,
+            "render_block": render_block,
+            "model_name": model_name,
+            "history_size": history_size,
+            "num_signals": num_signals
+        }
+    
+    def generate(self, output_file=None):
+        """
+        Generate C code for the CBD model.
+        
+        Args:
+            output_file: Path to write C file to (None = return as string)
+            
+        Returns:
+            Generated C code as string
+        """
+        tpl = self._env.get_template("model.c.j2")
+        code = tpl.render(**self.get_generate_parameters())
+
+        if output_file:
+            with open(output_file, 'w') as f:
+                f.write(code)
+        
+        return code
 
     def get_block_context(self, block: BaseBlock) -> dict:
         block_type = block.getBlockType()
@@ -199,15 +193,3 @@ class Transpiler:
             tpl = self._env.get_template("blocks/DefaultBlock.c.j2")
 
         return tpl.render(**ctx)
-
-    def _generate_main_function(self):
-        # order keys alphabetically for header
-        signal_names = sorted(self.signal_map.keys())
-        header_line = "iteration," + ",".join(signal_names)
-        signal_indices = [self.signal_map[name] for name in signal_names]
-
-        tpl = self._env.get_template("main_function.c.j2")
-        return tpl.render(
-            header_line=header_line,
-            signal_indices=signal_indices,
-        )

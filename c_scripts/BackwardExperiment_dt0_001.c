@@ -16,14 +16,12 @@
 #define MAX_ITERATIONS 1000
 #define HISTORY_SIZE 2
 #define NUM_SIGNALS 17
-
 /* CBD State Structure */
 typedef struct {
     double signals[NUM_SIGNALS][HISTORY_SIZE];  /* Signal values with history */
     int current_idx;      /* Ring buffer index for current values */
     int iteration;        /* Current iteration number */
 } CBDState;
-
 /* Initialize CBD state */
 void cbd_init(CBDState* state) {
     state->current_idx = 0;
@@ -36,24 +34,23 @@ void cbd_init(CBDState* state) {
         }
     }
 }
-
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
     /* Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock) */
     state->signals[2][state->current_idx] = 3;
+    /* Block: Clock.const1 (ConstantBlock) */
+    state->signals[9][state->current_idx] = 0.001;
+    /* Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock) */
+    state->signals[6][state->current_idx] = 2;
     /* Block: Clock.const2 (ConstantBlock) */
     state->signals[11][state->current_idx] = 0;
+    /* Block: zero (ConstantBlock) */
+    state->signals[0][state->current_idx] = 0;
     /* Block: BackwardsEuler.delta_t (ConstantBlock) */
     state->signals[13][state->current_idx] = 0.001;
     /* Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock) */
     state->signals[1][state->current_idx] = 2;
-    /* Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock) */
-    state->signals[6][state->current_idx] = 2;
-    /* Block: Clock.const1 (ConstantBlock) */
-    state->signals[9][state->current_idx] = 0.001;
-    /* Block: zero (ConstantBlock) */
-    state->signals[0][state->current_idx] = 0;
     /* Block: Clock.delay (DelayBlock) */
     if (state->iteration == 0) {
         state->signals[12][state->current_idx] = state->signals[11][state->current_idx];
@@ -68,10 +65,10 @@ void cbd_step(CBDState* state) {
     }
     /* Block: g.z7u9qRjq9IIa_rlDleww-33 (AdderBlock) */
     state->signals[8][state->current_idx] =state->signals[1][state->current_idx] + state->signals[12][state->current_idx];
-    /* Block: Clock.adder (AdderBlock) */
-    state->signals[10][state->current_idx] =state->signals[9][state->current_idx] + state->signals[12][state->current_idx];
     /* Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock) */
     state->signals[5][state->current_idx] =state->signals[12][state->current_idx] + state->signals[2][state->current_idx];
+    /* Block: Clock.adder (AdderBlock) */
+    state->signals[10][state->current_idx] =state->signals[9][state->current_idx] + state->signals[12][state->current_idx];
     /* Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock) */
     state->signals[3][state->current_idx] = pow(state->signals[5][state->current_idx], state->signals[6][state->current_idx]) ;
     /* Block: g.z7u9qRjq9IIa_rlDleww-14 (InverterBlock) */
@@ -90,7 +87,6 @@ state->signals[4][state->current_idx] = 1/state->signals[3][state->current_idx];
     /* Update iteration */
     state->iteration++;
 }
-
 /* Main simulation function */
 int main(int argc, char* argv[]) {
     /* Parse command line arguments */

@@ -16,14 +16,12 @@
 #define MAX_ITERATIONS 1000
 #define HISTORY_SIZE 2
 #define NUM_SIGNALS 3
-
 /* CBD State Structure */
 typedef struct {
     double signals[NUM_SIGNALS][HISTORY_SIZE];  /* Signal values with history */
     int current_idx;      /* Ring buffer index for current values */
     int iteration;        /* Current iteration number */
 } CBDState;
-
 /* Initialize CBD state */
 void cbd_init(CBDState* state) {
     state->current_idx = 0;
@@ -36,7 +34,6 @@ void cbd_init(CBDState* state) {
         }
     }
 }
-
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
@@ -50,7 +47,6 @@ void cbd_step(CBDState* state) {
     /* Update iteration */
     state->iteration++;
 }
-
 /* Main simulation function */
 int main(int argc, char* argv[]) {
     /* Parse command line arguments */
