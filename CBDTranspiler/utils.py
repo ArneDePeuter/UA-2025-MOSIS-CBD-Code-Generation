@@ -4,11 +4,12 @@ import subprocess
 import pandas as pd
 import numpy as np
 
-def c_simulate(cbd_type, times):
+def c_simulate(cbd, times):
+    cbd_type = type(cbd)
     c_file = f"./c_scripts/{cbd_type.__name__}.c"
     exe_file = f"./c_scripts/{cbd_type.__name__}.out"
 
-    cbd2c = CBD2C(cbd_type(cbd_type.__name__))
+    cbd2c = CBD2C(cbd)
     cbd2c.generate(output_file=c_file)
 
     # Compile the C code
@@ -25,8 +26,7 @@ def c_simulate(cbd_type, times):
 
     return csv_filename
 
-def py_simulate(cbd_type, times):
-    cbd = cbd_type(cbd_type.__name__)
+def py_simulate(cbd, times):
     cbd = cbd.flattened()
     sim = Simulator(cbd)
     sim.run(times)
@@ -50,7 +50,7 @@ def py_simulate(cbd_type, times):
     for i in range(times):
         lines.append(",".join(str(csv[key][i]) if i < len(csv[key]) else "NULL" for key in csv.keys()))
 
-    csv_filename = f"./simulation_results/{cbd_type.__name__}PY.csv"
+    csv_filename = f"./simulation_results/{type(cbd).__name__}PY.csv"
     with open(csv_filename, "w") as f:
         f.write("\n".join(lines))
 
@@ -91,13 +91,3 @@ def compare_csv_output(c_filename, py_filename, tol=1e-9):
         print("C and Python simulation results differ!")
         print(diff[diff > tol].dropna(how="all"))
         return False
-
-from CBDS.two_constants_added_together import TwoConstantsAddedTogether
-from CBDS.counter import Counter
-
-for cbd in [TwoConstantsAddedTogether, Counter]:
-    success = compare_csv_output(
-        c_simulate(cbd, 5),
-        py_simulate(cbd, 5)
-    )
-    print(f"Comparison for {cbd.__name__}: {'Success' if success else 'Failure'}")
