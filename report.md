@@ -1,19 +1,27 @@
 # Part 1: CBD to C Code Generation (Transpilation)
 
-First of all I cleaned up the template file to my code style. Type hints, and addition of jinja2 to seperate templates cleaner
+## Implementation
 
-I also made it so that there is an option to add a new target HLL, for example GoLang or Rust
+First, I cleaned up the template file to match my coding style, adding type hints and integrating Jinja2 for cleaner template separation. I also simplified block creation by organizing templates into a directory based on the Python class name.
 
-For creating the depencency graph i created a class GraphBuilder.
-It has the additional feature that you can create weak edges. These are edges which are only needed at iteration 0: for example the IC of a delayblock.
+By default, the context is populated with the class attributes, along with `input_ids`, `output_ids`, and `input_refs`. This makes it easy to add new blocks—you simply create a new template file corresponding to the Python class, and the system handles the rest.
 
-This graphbuilder now can build 2 graphs. The graph at iteration 0, and the graph at iteration n>0. The build function also has an additional parameter outputs. 
-These are relevant outputs that need to be reached, other nodes are pruned away for optimization.
+I also added an option to define new target high-level languages (HLLs), such as Go or Rust.
 
-Later on I think I overengineered the first step of the assignment, but this was only logical in my head that the architecture would have to look like this.
+For dependency graph creation, I implemented a `GraphBuilder` class. It supports weak edges—edges that are only needed at iteration 0, such as the initial condition of a delay block.
 
-The builder does now create a graph. For SCC detection I created an function using Tarjan's algorithm. This function returns a list of SCCs.
-This tarjans function is then used in the function for topological sorting and detection of algebraic loops.
+The `GraphBuilder` can construct two graphs: one for iteration 0 and another for iteration n > 0. The build function also includes an optional `outputs` parameter, allowing pruning of irrelevant nodes for optimization.
 
-## Block code generation
+In hindsight, I may have overengineered this part of the assignment, but it made architectural sense to me at the time.
 
+The builder successfully generates the graph. For strongly connected component (SCC) detection, I implemented Tarjan's algorithm, which returns a list of SCCs. This function is then used for topological sorting and detecting algebraic loops.
+
+## Testing and Validation
+
+I used Draw.io to design the diagrams, converting them to Python classes using the `DrawioConvert` library.
+
+I implemented a function to generate a CSV file from the Python simulation results. To test, I executed the C simulation and generated a CSV file from that as well. Another function compares these CSV files by verifying matching headers and checking whether corresponding values fall within a given tolerance.
+
+The diagrams are located in the `CBDS/diagrams` directory. The generated C code can be found in the `c_scripts` directory, and the resulting CSV files are stored in the `simulation_results` directory.
+
+For adding the two constants and the counter, their output were the same in both Python and C simulations. The only difference is precision, one has leading zeros while the other does not, but the values are equal.

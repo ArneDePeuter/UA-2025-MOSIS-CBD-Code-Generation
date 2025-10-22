@@ -1,0 +1,6 @@
+iteration,time,adder_OUT1,const1_OUT1,const2_OUT1,delay_OUT1
+1,0.0,1,1,0,0
+2,1.0,2,1,0,1
+3,2.0,3,1,0,2
+4,3.0,4,1,0,3
+5,4.0,5,1,0,4

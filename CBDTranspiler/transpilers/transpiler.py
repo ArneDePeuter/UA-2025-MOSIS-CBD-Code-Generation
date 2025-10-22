@@ -148,58 +148,52 @@ class Transpiler:
         tpl = self._env.get_template("step_function.c.j2")
 
         return tpl.render(components=components, render_block=self._generate_block_computation)
-    
-    def _generate_block_computation(self, block):
+
+    def get_block_context(self, block: BaseBlock) -> dict:
         block_type = block.getBlockType()
         block_name = block.getBlockName()
-        out_idx = self._get_signal_index(block, "OUT1")
 
-        # Helper exposed to templates
-        def input_ref(port_name: str) -> str:
-            return self._get_input_signal_ref(block, port_name)
-
+        in_names = block.getInputPortNames()
+        out_names = block.getOutputPortNames()
+        dunder_prefix = f"_{type(block).__name__}__"
+        attrs = {
+            n.replace(dunder_prefix, "")
+            : getattr(block, n)
+            for n in dir(block) if n.startswith(dunder_prefix)
+        }
+        input_ids = {
+            name: self._get_signal_index(block, name)
+            for name in in_names
+        }
+        output_ids = {
+            name: self._get_signal_index(block, name)
+            for name in out_names
+        }
+        input_refs = {
+            name: self._get_input_signal_ref(block, name)
+            for name in in_names
+        }
         ctx = {
             "block_type": block_type,
             "block_name": block_name,
-            "out_idx": out_idx,
-            "input_ref": input_ref,
+            "in_ids": input_ids,
+            "out_ids": output_ids,
+            "in_refs": input_refs,
+            "attrs": attrs
         }
 
-        if isinstance(block, ConstantBlock):
-            ctx["value"] = block.getValue()
-            tpl_name = "blocks/ConstantBlock.c.j2"
-        elif isinstance(block, AdderBlock):
-            n = block.getNumberOfInputs()
-            ctx["inputs"] = [f"IN{i}" for i in range(1, n + 1)]
-            tpl_name = "blocks/AdderBlock.c.j2"
-        elif isinstance(block, ProductBlock):
-            n = block.getNumberOfInputs()
-            ctx["inputs"] = [f"IN{i}" for i in range(1, n + 1)]
-            tpl_name = "blocks/ProductBlock.c.j2"
-        elif isinstance(block, NegatorBlock):
-            ctx["in1"] = self._get_input_signal_ref(block, "IN1")
-            tpl_name = "blocks/NegatorBlock.c.j2"
-        elif isinstance(block, InverterBlock):
-            ctx["tolerance"] = block._tolerance
-            ctx["in1"] = self._get_input_signal_ref(block, "IN1")
-            tpl_name = "blocks/InverterBlock.c.j2"
-        elif isinstance(block, GenericBlock):
-            pass
-        elif isinstance(block, LessThanBlock):
-            pass
-        elif isinstance(block, EqualsBlock):
-            pass
-        elif isinstance(block, DelayBlock):
-            ctx["ic_ref"] = self._get_input_signal_ref(block, "IC")
+        # special cases
+        if isinstance(block, DelayBlock):
             in1_port = block.getPortConnectedToInput("IN1")
-            ctx["in1_idx"] = (
-                self._get_signal_index(in1_port.block, in1_port.name) if in1_port else 0
-            )
-            tpl_name = "blocks/DelayBlock.c.j2"
-        else:
-            tpl_name = "blocks/DEFAULT.c.j2"
+            ctx["in1_id"] = self._get_signal_index(in1_port.block, in1_port.name)
+
+        return ctx
+
+    def _generate_block_computation(self, block: BaseBlock):
+        ctx = self.get_block_context(block)
 
         try:
+            tpl_name = f"blocks/{type(block).__name__}.c.j2"
             tpl = self._env.get_template(tpl_name)
         except TemplateNotFound:
             tpl = self._env.get_template("blocks/DEFAULT.c.j2")
@@ -207,7 +201,8 @@ class Transpiler:
         return tpl.render(**ctx)
 
     def _generate_main_function(self):
-        signal_names = sorted(self.signal_map.keys(), key=lambda k: self.signal_map[k])
+        # order keys alphabetically for header
+        signal_names = sorted(self.signal_map.keys())
         header_line = "iteration,time," + ",".join(signal_names)
         signal_indices = [self.signal_map[name] for name in signal_names]
 

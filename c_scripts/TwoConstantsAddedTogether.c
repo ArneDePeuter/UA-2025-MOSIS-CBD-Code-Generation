@@ -1,5 +1,5 @@
 /* 
- * Generated C code for CBD model: ExampleCBD
+ * Generated C code for CBD model: TwoConstantsAddedTogether
  *
  * This code was automatically generated from a pyCBD model.
  *
@@ -16,7 +16,7 @@
 #define MAX_ITERATIONS 1000
 #define DEFAULT_DELTA_T 1.0
 #define HISTORY_SIZE 2
-#define NUM_SIGNALS 6
+#define NUM_SIGNALS 3
 
 /* CBD State Structure */
 typedef struct {
@@ -45,22 +45,12 @@ void cbd_init(CBDState* state, double delta_t) {
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: AdditionCBD.Const1 (ConstantBlock) */
-    state->signals[3][state->current_idx] = 2;
-    /* Block: Const2 (ConstantBlock) */
-    state->signals[0][state->current_idx] = 1;
-    /* Block: AdditionCBD.Const2 (ConstantBlock) */
-    state->signals[4][state->current_idx] = 3;
-    /* Block: AdditionCBD.Adder (AdderBlock) */
-    state->signals[5][state->current_idx] =state->signals[3][state->current_idx] + state->signals[4][state->current_idx];
-    /* Block: Delay (DelayBlock) */
-    if (state->iteration == 0) {
-        state->signals[2][state->current_idx] = state->signals[5][state->current_idx];
-    } else {
-        state->signals[2][state->current_idx] = state->signals[1][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
-    }
-    /* Block: Adder (AdderBlock) */
-    state->signals[1][state->current_idx] =state->signals[2][state->current_idx] + state->signals[0][state->current_idx];
+    /* Block: const2 (ConstantBlock) */
+    state->signals[2][state->current_idx] = 5;
+    /* Block: const1 (ConstantBlock) */
+    state->signals[0][state->current_idx] = 3.7;
+    /* Block: adder (AdderBlock) */
+    state->signals[1][state->current_idx] =state->signals[0][state->current_idx] + state->signals[2][state->current_idx];
 
     /* Update iteration */
     state->iteration++;
@@ -90,7 +80,7 @@ int main(int argc, char* argv[]) {
     cbd_init(&state, delta_t);
 
     /* Write CSV header */
-    fprintf(trace_file, "iteration,time,Const2_OUT1,Adder_OUT1,Delay_OUT1,AdditionCBD.Const1_OUT1,AdditionCBD.Const2_OUT1,AdditionCBD.Adder_OUT1\n");
+    fprintf(trace_file, "iteration,time,adder_OUT1,const1_OUT1,const2_OUT1\n");
 
     /* Simulation loop */
     for (int iter = 0; iter < num_iterations; iter++) {
@@ -99,12 +89,9 @@ int main(int argc, char* argv[]) {
 
         /* Write trace data */
         fprintf(trace_file, "%d,%f", state.iteration, state.time);
-        fprintf(trace_file, ",%f", state.signals[0][state.current_idx]);
         fprintf(trace_file, ",%f", state.signals[1][state.current_idx]);
+        fprintf(trace_file, ",%f", state.signals[0][state.current_idx]);
         fprintf(trace_file, ",%f", state.signals[2][state.current_idx]);
-        fprintf(trace_file, ",%f", state.signals[3][state.current_idx]);
-        fprintf(trace_file, ",%f", state.signals[4][state.current_idx]);
-        fprintf(trace_file, ",%f", state.signals[5][state.current_idx]);
         fprintf(trace_file, "\n");
 
         /* Advance time and ring buffer */

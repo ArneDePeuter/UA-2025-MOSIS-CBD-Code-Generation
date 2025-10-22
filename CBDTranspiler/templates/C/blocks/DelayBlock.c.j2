@@ -1,6 +1,6 @@
 
     if (state->iteration == 0) {
-        state->signals[{{ out_idx }}][state->current_idx] = {{ ic_ref }};
+        state->signals[{{ out_ids["OUT1"] }}][state->current_idx] = {{ in_refs["IC"] }};
     } else {
-        state->signals[{{ out_idx }}][state->current_idx] = state->signals[{{ in1_idx }}][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
+        state->signals[{{ out_ids["OUT1"] }}][state->current_idx] = state->signals[{{ in1_id }}][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
     }
