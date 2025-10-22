@@ -37,18 +37,18 @@ void cbd_init(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock) */
-    state->signals[6][state->current_idx] = 2;
-    /* Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock) */
-    state->signals[1][state->current_idx] = 2;
     /* Block: zero (ConstantBlock) */
     state->signals[0][state->current_idx] = 0;
+    /* Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock) */
+    state->signals[1][state->current_idx] = 2;
+    /* Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock) */
+    state->signals[2][state->current_idx] = 3;
     /* Block: Clock.const2 (ConstantBlock) */
     state->signals[11][state->current_idx] = 0;
     /* Block: Clock.const1 (ConstantBlock) */
     state->signals[9][state->current_idx] = 0.1;
-    /* Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock) */
-    state->signals[2][state->current_idx] = 3;
+    /* Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock) */
+    state->signals[6][state->current_idx] = 2;
     /* Block: BackwardsEuler.delta_t (ConstantBlock) */
     state->signals[13][state->current_idx] = 0.1;
     /* Block: BackwardsEuler.delay_value (DelayBlock) */
@@ -65,10 +65,10 @@ void cbd_step(CBDState* state) {
     }
     /* Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock) */
     state->signals[5][state->current_idx] =state->signals[12][state->current_idx] + state->signals[2][state->current_idx];
-    /* Block: Clock.adder (AdderBlock) */
-    state->signals[10][state->current_idx] =state->signals[9][state->current_idx] + state->signals[12][state->current_idx];
     /* Block: g.z7u9qRjq9IIa_rlDleww-33 (AdderBlock) */
     state->signals[8][state->current_idx] =state->signals[1][state->current_idx] + state->signals[12][state->current_idx];
+    /* Block: Clock.adder (AdderBlock) */
+    state->signals[10][state->current_idx] =state->signals[9][state->current_idx] + state->signals[12][state->current_idx];
     /* Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock) */
     state->signals[3][state->current_idx] = pow(state->signals[5][state->current_idx], state->signals[6][state->current_idx]) ;
     /* Block: g.z7u9qRjq9IIa_rlDleww-14 (InverterBlock) */

@@ -150,12 +150,24 @@ class Transpiler:
         def ref(name: str) -> str:
             return self._get_input_signal_ref(block, name)
 
+        def pred_idx(input_name: str):
+            port = block.getInputPortByName(input_name)
+            incoming = port.getIncoming()
+            if incoming is None:
+                raise ValueError(f"Input port '{input_name}' of block '{block.getBlockName()}' is unconnected.")
+
+            source_block = incoming.source.block
+            source_port = incoming.source.name
+            return self._get_signal_index(source_block, source_port)
+
+
         ctx = {
             "block": block,
             "idx": idx,
             "ref": ref,
             "get_signal_index": self._get_signal_index,
             "get_input_signal_ref": self._get_input_signal_ref,
+            "pred_idx": pred_idx,
         }
 
         try:
