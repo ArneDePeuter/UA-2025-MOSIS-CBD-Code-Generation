@@ -1,5 +1,5 @@
-state->signals[{{ out_ids["OUT1"] }}][state->current_idx] =
-    {%- for ref in in_refs.values() -%}
-        {{ ref }}{{ " + " if not loop.last }}
+state->signals[{{ idx("OUT1") }}][state->current_idx] =
+    {%- for input in block.getInputPortNames() -%}
+        {{ ref(input) }}{{ " + " if not loop.last }}
     {%- endfor -%}
 ;

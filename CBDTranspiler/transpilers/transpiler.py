@@ -143,48 +143,20 @@ class Transpiler:
         
         return code
 
-    def get_block_context(self, block: BaseBlock) -> dict:
-        block_type = block.getBlockType()
-        block_name = block.getBlockName()
-
-        in_names = block.getInputPortNames()
-        out_names = block.getOutputPortNames()
-        dunder_prefix = f"_{type(block).__name__}"
-        attrs = {
-            n.replace(dunder_prefix, "")
-            : getattr(block, n)
-            for n in dir(block)
-        }
-        input_ids = {
-            name: self._get_signal_index(block, name)
-            for name in in_names
-        }
-        output_ids = {
-            name: self._get_signal_index(block, name)
-            for name in out_names
-        }
-        input_refs = {
-            name: self._get_input_signal_ref(block, name)
-            for name in in_names
-        }
-        ctx = {
-            "block_type": block_type,
-            "block_name": block_name,
-            "in_ids": input_ids,
-            "out_ids": output_ids,
-            "in_refs": input_refs,
-            "attrs": attrs
-        }
-
-        # special cases
-        if isinstance(block, DelayBlock):
-            in1_port = block.getPortConnectedToInput("IN1")
-            ctx["in1_id"] = self._get_signal_index(in1_port.block, in1_port.name)
-
-        return ctx
-
     def _generate_block_computation(self, block: BaseBlock):
-        ctx = self.get_block_context(block)
+        def idx(name: str) -> int:
+            return self._get_signal_index(block, name)
+
+        def ref(name: str) -> str:
+            return self._get_input_signal_ref(block, name)
+
+        ctx = {
+            "block": block,
+            "idx": idx,
+            "ref": ref,
+            "get_signal_index": self._get_signal_index,
+            "get_input_signal_ref": self._get_input_signal_ref,
+        }
 
         try:
             tpl_name = f"blocks/{type(block).__name__}.c.j2"

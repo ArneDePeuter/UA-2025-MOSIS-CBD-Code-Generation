@@ -1,6 +1,6 @@
 
     if (state->iteration == 0) {
-        state->signals[{{ out_ids["OUT1"] }}][state->current_idx] = {{ in_refs["IC"] }};
+        state->signals[{{ idx("OUT1") }}][state->current_idx] = {{ ref("IC") }};
     } else {
-        state->signals[{{ out_ids["OUT1"] }}][state->current_idx] = state->signals[{{ in1_id }}][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
+        state->signals[{{ idx("OUT1") }}][state->current_idx] = state->signals[{{ get_signal_index(block.getPortConnectedToInput("IN1").block, block.getPortConnectedToInput("IN1").name) }}][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
     }

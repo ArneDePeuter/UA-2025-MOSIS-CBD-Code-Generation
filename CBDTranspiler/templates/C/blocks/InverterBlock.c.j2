@@ -1,5 +1,5 @@
-if (fabs({{ in_refs["IN1"] }}) < {{ attrs["_tolerance"]}}) {
-    fprintf(stderr, "Error: Division by zero in InverterBlock ID {{ block_name }}\n");
+if (fabs({{ ref("IN1") }}) < {{ block._tolerance }}) {
+    fprintf(stderr, "Error: Division by zero in InverterBlock ID {{ block.getBlockName() }}\n");
     exit(1);
 }
-state->signals[{{ out_ids["OUT1"] }}][state->current_idx] = 1/{{ in_refs["IN1"] }};
+state->signals[{{ idx("OUT1") }}][state->current_idx] = 1/{{ ref("IN1") }};
