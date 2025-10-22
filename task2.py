@@ -13,13 +13,11 @@ class ForwardExperiment(CBD):
         self.addBlock(g("g"))
         self.addBlock(Clock("Clock", t0, delta_t))
         self.addBlock(ForwardsEuler("ForwardsEuler", delta_t))
-        self.addBlock(g("gIC"))
-        self.addBlock(ConstantBlock("t0", value=(t0)))
+        self.addBlock(ConstantBlock("zero", value=0))
 
         self.addConnection("Clock", "g", output_port_name='t', input_port_name='t')
         self.addConnection("g", "ForwardsEuler", output_port_name='g(t)', input_port_name='IN1')
-        self.addConnection("t0", "gIC", output_port_name='OUT1', input_port_name='t')
-        self.addConnection("gIC", "ForwardsEuler", output_port_name='g(t)', input_port_name='IC')
+        self.addConnection("zero", "ForwardsEuler", output_port_name='OUT1', input_port_name='IC')
 
 
 class BackwardExperiment(CBD):
@@ -28,13 +26,11 @@ class BackwardExperiment(CBD):
         self.addBlock(g("g"))
         self.addBlock(Clock("Clock", t0, delta_t))
         self.addBlock(BackwardsEuler("BackwardsEuler", delta_t))
-        self.addBlock(g("gIC"))
-        self.addBlock(ConstantBlock("t0", value=(t0)))
+        self.addBlock(ConstantBlock("zero", value=0))
 
         self.addConnection("Clock", "g", output_port_name='t', input_port_name='t')
         self.addConnection("g", "BackwardsEuler", output_port_name='g(t)', input_port_name='IN1')
-        self.addConnection("t0", "gIC", output_port_name='OUT1', input_port_name='t')
-        self.addConnection("gIC", "BackwardsEuler", output_port_name='g(t)', input_port_name='IC')
+        self.addConnection("zero", "BackwardsEuler", output_port_name='OUT1', input_port_name='IC')
 
 
 if __name__ == "__main__":
@@ -48,4 +44,3 @@ if __name__ == "__main__":
             cbd = ExperimentType(t0, delta_t)
             c_file = c_generate(cbd, suffix=suffix)
             c_simulate(cbd, times=times, csv_suffix=suffix, c_file=c_file)
-            py_simulate(cbd, times=times, csv_suffix=suffix)
