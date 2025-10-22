@@ -37,10 +37,10 @@ void cbd_init(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: const1 (ConstantBlock) */
-    state->signals[0][state->current_idx] = 1;
     /* Block: const2 (ConstantBlock) */
     state->signals[2][state->current_idx] = 0;
+    /* Block: const1 (ConstantBlock) */
+    state->signals[0][state->current_idx] = 1;
     /* Block: delay (DelayBlock) */
     if (state->iteration == 0) {
         state->signals[3][state->current_idx] = state->signals[2][state->current_idx];

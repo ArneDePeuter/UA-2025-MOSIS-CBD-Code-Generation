@@ -1,4 +1,4 @@
-from CBDTranspiler import CBD2C
+from CBDTranspiler import CTranspiler
 from pyCBD.simulator import Simulator
 import subprocess
 import pandas as pd
@@ -8,8 +8,8 @@ def c_generate(cbd, suffix=""):
     cbd_type = type(cbd)
     c_file = f"./c_scripts/{cbd_type.__name__}{suffix}.c"
 
-    cbd2c = CBD2C(cbd)
-    cbd2c.generate(output_file=c_file)
+    transpiler = CTranspiler(cbd)
+    transpiler.generate(output_file=c_file)
 
     return c_file
 

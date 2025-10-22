@@ -1,1 +1,1 @@
-from CBDTranspiler.transpilers.concrete import CBD2C
+from CBDTranspiler.transpilers.C import CTranspiler
