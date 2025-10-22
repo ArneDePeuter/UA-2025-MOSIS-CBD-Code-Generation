@@ -4,13 +4,19 @@ import subprocess
 import pandas as pd
 import numpy as np
 
-def c_simulate(cbd, times, csv_suffix=""):
+def c_generate(cbd, suffix=""):
     cbd_type = type(cbd)
-    c_file = f"./c_scripts/{cbd_type.__name__}.c"
-    exe_file = f"./c_scripts/{cbd_type.__name__}.out"
+    c_file = f"./c_scripts/{cbd_type.__name__}{suffix}.c"
 
     cbd2c = CBD2C(cbd)
     cbd2c.generate(output_file=c_file)
+
+    return c_file
+
+def c_simulate(cbd, times, csv_suffix="", c_file=None):
+    cbd_type = type(cbd)
+    c_file = c_file or f"./c_scripts/{cbd_type.__name__}.c"
+    exe_file = f"./c_scripts/{cbd_type.__name__}.out"
 
     # Compile the C code
     compile_command = ["gcc", c_file, "-o", exe_file, "-lm"]
@@ -18,7 +24,7 @@ def c_simulate(cbd, times, csv_suffix=""):
 
     # Run the compiled executable
     csv_filename = f"./simulation_results/{cbd_type.__name__}C{csv_suffix}.csv"
-    run_command = [exe_file, str(times), str(1.0), csv_filename]
+    run_command = [exe_file, str(times), csv_filename]
     subprocess.run(run_command, check=True)
 
     # remove exe file
@@ -36,13 +42,12 @@ def py_simulate(cbd, times, csv_suffix=""):
             csv[f"{block.getBlockName()}_{port_name}"] = [signal.value for signal in block.getSignalHistory(port_name)]
 
     csv["iteration"] = [i+1 for i in range(times)]
-    csv["time"] = csv["clock-clock_time"]
     for key in list(csv.keys()):
         if key.startswith("clock"):
             del csv[key]
 
-    # order properly, first iteration, time, then rest ordered alphabetically
-    ordered_keys = ["iteration", "time"] + sorted(k for k in csv.keys() if k not in ["iteration", "time"])
+    # order properly, first iteration then rest ordered alphabetically
+    ordered_keys = ["iteration"] + sorted(k for k in csv.keys() if k not in ["iteration", "time"])
     csv = {k: csv[k] for k in ordered_keys}
 
     # print results as csv

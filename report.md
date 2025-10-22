@@ -71,3 +71,7 @@ Optionally you can validate the output csv files:
 ---
 
 # Part 2: Integration Methods
+
+I implemented the **Forward Euler** and **Backward Euler** CBD blocks. I then created a dedicated block for the function **g**, followed by a CBD block for the **experiment setup**.
+
+For timing, I designed a **custom Clock** block using draw.io. During template generation, I observed a clock embedded inside the state; I removed it as **redundant**. Timing should have a single source of truth, and all behavior should be **encapsulated within CBD blocks**.

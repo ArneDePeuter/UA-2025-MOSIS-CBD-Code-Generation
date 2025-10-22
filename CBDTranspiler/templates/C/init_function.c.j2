@@ -1,8 +1,6 @@
 /* Initialize CBD state */
-void cbd_init(CBDState* state, double delta_t) {
+void cbd_init(CBDState* state) {
     state->current_idx = 0;
-    state->time = 0.0;
-    state->delta_t = delta_t;
     state->iteration = 0;
 
     /* Initialize all signals to 0.0 */

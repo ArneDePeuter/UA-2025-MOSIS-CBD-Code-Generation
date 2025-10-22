@@ -203,7 +203,7 @@ class Transpiler:
     def _generate_main_function(self):
         # order keys alphabetically for header
         signal_names = sorted(self.signal_map.keys())
-        header_line = "iteration,time," + ",".join(signal_names)
+        header_line = "iteration," + ",".join(signal_names)
         signal_indices = [self.signal_map[name] for name in signal_names]
 
         tpl = self._env.get_template("main_function.c.j2")
