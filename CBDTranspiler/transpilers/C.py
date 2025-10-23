@@ -4,12 +4,11 @@ from .transpiler import Transpiler
 
 
 class CTranspiler(Transpiler):
-    def __init__(self, cbd: CBD, max_history: int = 2):
+    def __init__(self, cbd: CBD):
         from CBDTranspiler.templates import C
         super().__init__(
             cbd=cbd,
             target=C.__path__[0],
-            max_history=max_history
         )
 
         self.signal_map: dict[str, int] = {}

@@ -18,9 +18,9 @@ class Transpiler:
     def __init__(self, cbd: CBD, target: Union[str, Path], max_history: int = 2):
         self.cbd = cbd.flattened()
         self.max_history = max_history
-        
+
         self.graph_builder = GraphBuilder(self.cbd)
-        self.graphs = [self.graph_builder.build(i) for i in range(self.max_history)]
+        self.graphs = [self.graph_builder.build(i) for i in range(2)]
         self.schedules = [graph.topological_sort() for graph in self.graphs]
 
         self._env = Environment(
