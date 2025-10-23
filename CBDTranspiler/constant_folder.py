@@ -36,29 +36,27 @@ class ConstantFolder:
             if const_value is not None:
                 to_fold.append((block, const_value))
 
-        to_remove = set()
+        prev_blocks = set()
         for block in self.folded:
-            prev_blocks = self.all_prev_blocks(block)
-            to_remove.update(prev_blocks)
+            prev_blocks.update(self.all_prev_blocks(block))
 
-        for block in to_remove:
+        for block in self.folded:
+            if isinstance(block, ConstantBlock):
+                continue
             self.cbd.removeBlock(block)
             for port in block.getInputPorts():
                 self.cbd.removeInputPort(port)
 
-        to_update = self.folded - to_remove
+        to_update = self.folded - prev_blocks
 
         for block, const_value in to_fold:
             if block not in to_update:
                 continue
+            if isinstance(block, ConstantBlock):
+                continue
 
-            const_block = ConstantBlock(f"{block.getBlockName()}_folded", value=const_value)
-            self.cbd.removeBlock(block)
+            const_block = ConstantBlock(f"{block.getPath()}_folded", value=const_value)
             self.cbd.addBlock(const_block)
-
-            # remove inputs
-            for port in block.getInputPorts():
-                self.cbd.removeInputPort(port)
 
             # update outputs
             for port in block.getOutputPorts():

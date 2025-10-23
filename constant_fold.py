@@ -33,5 +33,5 @@ cbd = ToFold()
 folder = ConstantFolder(cbd)
 print(GraphBuilder(cbd).build(0).to_dot())
 cbd = folder.fold()
-print(cbd.getBlockByName("mul_folded").getValue())  # Should print 15
+assert cbd.getBlockByName("ToFold.mul_folded").getValue() == 15
 print(GraphBuilder(cbd).build(0).to_dot())
