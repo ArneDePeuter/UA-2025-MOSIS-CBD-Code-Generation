@@ -12,7 +12,7 @@ class ConstantFolder:
         self.folded = set()
 
     @staticmethod
-    def fold(cbd: CBD):
+    def fold(cbd: CBD) -> CBD:
         folder = ConstantFolder(cbd)
         return folder._fold()
 
