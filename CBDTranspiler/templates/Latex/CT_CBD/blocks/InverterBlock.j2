@@ -1,0 +1,5 @@
+% Inverter (continuous time)
+\[
+{{ out("OUT1") }}({{ t() }}) = \frac{1}{\,{{ sym("IN1") }}({{ t() }})\,},
+\qquad \big|{{ sym("IN1") }}({{ t() }})\big| > {{ block._tolerance }}
+\]

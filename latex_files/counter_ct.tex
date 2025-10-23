@@ -1,0 +1,30 @@
+\documentclass{article}
+\begin{document}
+
+% Block: const1 (ConstantBlock)
+% Constant (continuous time)
+\[
+counter\_const1\_OUT1(t) = 1
+\]
+% Block: adder (AdderBlock)
+% Adder (continuous time)
+\[
+counter\_adder\_OUT1(t) =counter\_const1\_OUT1(t) + counter\_delay\_OUT1(t)\]
+% Block: const2 (ConstantBlock)
+% Constant (continuous time)
+\[
+counter\_const2\_OUT1(t) = 0
+\]
+% Block: delay (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_delay
+\[
+counter\_delay\_OUT1(t) =
+\begin{cases}
+counter\_const2\_OUT1, & t = 0,\\[4pt]
+counter\_adder\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (counter\_delay\_tau > 0)
+\]
+
+\end{document}

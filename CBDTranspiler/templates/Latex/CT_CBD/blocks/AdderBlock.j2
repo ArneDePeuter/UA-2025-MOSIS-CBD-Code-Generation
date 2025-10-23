@@ -1,0 +1,7 @@
+% Adder (continuous time)
+\[
+{{ out("OUT1") }}({{ t() }}) =
+{%- for input in block.getInputPortNames() -%}
+  {{ sym(input) }}({{ t() }}){{ " + " if not loop.last }}
+{%- endfor -%}
+\]

@@ -1,0 +1,5 @@
+% Generic unary operator (continuous time)
+\[
+{{ out("OUT1") }}({{ t() }}) =
+\operatorname{ {{ block.getBlockOperator() }} }\!\big( {{ sym("IN1") }}({{ t() }}) \big)
+\]

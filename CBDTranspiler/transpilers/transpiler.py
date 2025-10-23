@@ -82,8 +82,9 @@ class Transpiler:
         history_size = self.max_history
 
         return {
-            "components_0": components_0,
-            "components_n": components_n,
+            "blocks": [block for block in self.cbd.getBlocks() if not isinstance(block, CBD) and isinstance(block, BaseBlock)],
+            "schedule_0": components_0,
+            "schedule_n": components_n,
             "render_block": render_block,
             "model_name": model_name,
             "history_size": history_size,
@@ -117,9 +118,9 @@ class Transpiler:
         ctx = self.block_ctx(block)
 
         try:
-            tpl_name = f"blocks/{type(block).__name__}.c.j2"
+            tpl_name = f"blocks/{type(block).__name__}.j2"
             tpl = self._env.get_template(tpl_name)
         except TemplateNotFound:
-            tpl = self._env.get_template("blocks/DefaultBlock.c.j2")
+            tpl = self._env.get_template("blocks/DefaultBlock.j2")
 
         return tpl.render(**ctx)

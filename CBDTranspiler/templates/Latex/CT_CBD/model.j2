@@ -1,0 +1,9 @@
+\documentclass{article}
+\begin{document}
+
+{% for block in blocks %}
+% Block: {{ block.getBlockName() }} ({{ block.getBlockType() }})
+{{ render_block(block) | trim }}
+{% endfor %}
+
+\end{document}
