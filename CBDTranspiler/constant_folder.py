@@ -1,6 +1,6 @@
 from pyCBD.Core import CBD, BaseBlock, Port
 from pyCBD.lib.std import *
-
+from collections import deque
 from typing import Optional
 import math
 
@@ -8,22 +8,83 @@ class ConstantFolder:
     def __init__(self, cbd:  CBD):
         self.cbd = cbd.flattened()
         self.visited = set()
+        self.folded = set()
+
+    @staticmethod
+    def all_prev_blocks(block: BaseBlock) -> set[BaseBlock]:
+        parents = set()
+        q = deque([block])
+        while q:
+            current = q.popleft()
+            for port in current.getInputPorts():
+                incoming = port.getIncoming()
+                if incoming is not None:
+                    src_block = incoming.source.block
+                    if src_block not in parents:
+                        parents.add(src_block)
+                        q.append(src_block)
+        return parents
 
     def fold(self):
+        to_fold = []
+
         for block in self.cbd.getBlocks():
             if block in self.visited:
                 continue
 
             const_value = self.fold_block(block)
             if const_value is not None:
-                block.getOutputPorts()[0].set(const_value)
+                to_fold.append((block, const_value))
+
+        to_remove = set()
+        for block in self.folded:
+            prev_blocks = self.all_prev_blocks(block)
+            to_remove.update(prev_blocks)
+
+        for block in to_remove:
+            self.cbd.removeBlock(block)
+            for port in block.getInputPorts():
+                self.cbd.removeInputPort(port)
+
+        to_update = self.folded - to_remove
+
+        for block, const_value in to_fold:
+            if block not in to_update:
+                continue
+
+            const_block = ConstantBlock(f"{block.getBlockName()}_folded", value=const_value)
+            self.cbd.removeBlock(block)
+            self.cbd.addBlock(const_block)
+
+            # remove inputs
+            for port in block.getInputPorts():
+                self.cbd.removeInputPort(port)
+
+            # update outputs
+            for port in block.getOutputPorts():
+                for outgoing in port.getOutgoing():
+                    target_port = outgoing.target
+                    self.cbd.removeConnection(
+                        target_port.block,
+                        input_port_name=target_port.name
+                    )
+                    self.cbd.addConnection(
+                        const_block,
+                        target_port.block,
+                        output_port_name="OUT1",
+                        input_port_name=target_port.name
+                    )
+
         return self.cbd
 
     def fold_block(self, block: BaseBlock) -> Optional[int]:
         self.visited.add(block)
         func = getattr(self, "fold_" + type(block).__name__.replace("Block", "").lower(), None)
         if func:
-            return func(block)
+            val = func(block)
+            if val is not None:
+                self.folded.add(block)
+            return val
         return None
 
     def fold_adder(self, block: AdderBlock):
