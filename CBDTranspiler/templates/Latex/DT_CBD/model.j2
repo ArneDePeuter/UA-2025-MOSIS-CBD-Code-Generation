@@ -1,0 +1,15 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+
+\[
+\left\{
+\begin{array}{rcl}
+{% for block in blocks %}
+% Block: {{ block.getBlockName() }} ({{ block.getBlockType() }})
+{{ render_block(block) | trim }}
+{% endfor %}
+\end{array}
+\right.
+\]
+\end{document}

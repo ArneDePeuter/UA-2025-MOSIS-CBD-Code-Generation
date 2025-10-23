@@ -1,0 +1,115 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+
+% Block: zero (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_zero\_OUT1(t) = 0
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(t) = 2
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(t) = 3
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock)
+% Power (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_10\_OUT1(t) =
+\big( BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_18\_OUT1(t) \big)^{\,BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(t)}
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-14 (InverterBlock)
+% Inverter (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_14\_OUT1(t) = \frac{1}{\,BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_10\_OUT1(t)\,},
+\qquad \big|BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_10\_OUT1(t)\big| > 1e-30
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock)
+% Adder (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_18\_OUT1(t) =BackwardExperiment\_Clock\_delay\_OUT1(t) + BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(t)\]
+% Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(t) = 2
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-28 (ProductBlock)
+% Product (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_28\_OUT1(t) =BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_33\_OUT1(t) \cdot BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_14\_OUT1(t)\]
+% Block: g.z7u9qRjq9IIa_rlDleww-33 (AdderBlock)
+% Adder (continuous time)
+\[
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_33\_OUT1(t) =BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(t) + BackwardExperiment\_Clock\_delay\_OUT1(t)\]
+% Block: Clock.const1 (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_Clock\_const1\_OUT1(t) = 0.1
+\]
+% Block: Clock.adder (AdderBlock)
+% Adder (continuous time)
+\[
+BackwardExperiment\_Clock\_adder\_OUT1(t) =BackwardExperiment\_Clock\_const1\_OUT1(t) + BackwardExperiment\_Clock\_delay\_OUT1(t)\]
+% Block: Clock.const2 (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_Clock\_const2\_OUT1(t) = 0
+\]
+% Block: Clock.delay (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_Clock.delay
+\[
+BackwardExperiment\_Clock\_delay\_OUT1(t) =
+\begin{cases}
+BackwardExperiment\_Clock\_const2\_OUT1, & t = 0,\\[4pt]
+BackwardExperiment\_Clock\_adder\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (BackwardExperiment\_Clock\_delay\_tau > 0)
+\]
+% Block: BackwardsEuler.delta_t (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_BackwardsEuler\_delta\_t\_OUT1(t) = 0.1
+\]
+% Block: BackwardsEuler.zero (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardExperiment\_BackwardsEuler\_zero\_OUT1(t) = 0
+\]
+% Block: BackwardsEuler.delay_input (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_BackwardsEuler.delay_input
+\[
+BackwardExperiment\_BackwardsEuler\_delay\_input\_OUT1(t) =
+\begin{cases}
+BackwardExperiment\_BackwardsEuler\_zero\_OUT1, & t = 0,\\[4pt]
+BackwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_28\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (BackwardExperiment\_BackwardsEuler\_delay\_input\_tau > 0)
+\]
+% Block: BackwardsEuler.prod (ProductBlock)
+% Product (continuous time)
+\[
+BackwardExperiment\_BackwardsEuler\_prod\_OUT1(t) =BackwardExperiment\_BackwardsEuler\_delta\_t\_OUT1(t) \cdot BackwardExperiment\_BackwardsEuler\_delay\_input\_OUT1(t)\]
+% Block: BackwardsEuler.delay_sum (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_BackwardsEuler.delay_sum
+\[
+BackwardExperiment\_BackwardsEuler\_delay\_sum\_OUT1(t) =
+\begin{cases}
+BackwardExperiment\_zero\_OUT1, & t = 0,\\[4pt]
+BackwardExperiment\_BackwardsEuler\_sum\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (BackwardExperiment\_BackwardsEuler\_delay\_sum\_tau > 0)
+\]
+% Block: BackwardsEuler.sum (AdderBlock)
+% Adder (continuous time)
+\[
+BackwardExperiment\_BackwardsEuler\_sum\_OUT1(t) =BackwardExperiment\_BackwardsEuler\_delay\_sum\_OUT1(t) + BackwardExperiment\_BackwardsEuler\_prod\_OUT1(t)\]
+
+\end{document}

@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+
+% Block: delta_t (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardsEuler\_delta\_t\_OUT1(t) = 0.1
+\]
+% Block: zero (ConstantBlock)
+% Constant (continuous time)
+\[
+BackwardsEuler\_zero\_OUT1(t) = 0
+\]
+% Block: delay_input (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_delay_input
+\[
+BackwardsEuler\_delay\_input\_OUT1(t) =
+\begin{cases}
+BackwardsEuler\_zero\_OUT1, & t = 0,\\[4pt]
+BackwardsEuler\_IN1(t - 1), & t > 0
+\end{cases}
+\qquad (BackwardsEuler\_delay\_input\_tau > 0)
+\]
+% Block: prod (ProductBlock)
+% Product (continuous time)
+\[
+BackwardsEuler\_prod\_OUT1(t) =BackwardsEuler\_delta\_t\_OUT1(t) \cdot BackwardsEuler\_delay\_input\_OUT1(t)\]
+% Block: delay_sum (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_delay_sum
+\[
+BackwardsEuler\_delay\_sum\_OUT1(t) =
+\begin{cases}
+BackwardsEuler\_IC, & t = 0,\\[4pt]
+BackwardsEuler\_sum\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (BackwardsEuler\_delay\_sum\_tau > 0)
+\]
+% Block: sum (AdderBlock)
+% Adder (continuous time)
+\[
+BackwardsEuler\_sum\_OUT1(t) =BackwardsEuler\_delay\_sum\_OUT1(t) + BackwardsEuler\_prod\_OUT1(t)\]
+
+\end{document}

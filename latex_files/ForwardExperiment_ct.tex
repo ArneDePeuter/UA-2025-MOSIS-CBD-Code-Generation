@@ -1,0 +1,124 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+
+% Block: zero (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_zero\_OUT1(t) = 0
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(t) = 2
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(t) = 3
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock)
+% Power (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_10\_OUT1(t) =
+\big( ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_18\_OUT1(t) \big)^{\,ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(t)}
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-14 (InverterBlock)
+% Inverter (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_14\_OUT1(t) = \frac{1}{\,ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_10\_OUT1(t)\,},
+\qquad \big|ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_10\_OUT1(t)\big| > 1e-30
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock)
+% Adder (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_18\_OUT1(t) =ForwardExperiment\_Clock\_delay\_OUT1(t) + ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(t)\]
+% Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(t) = 2
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-28 (ProductBlock)
+% Product (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_28\_OUT1(t) =ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_33\_OUT1(t) \cdot ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_14\_OUT1(t)\]
+% Block: g.z7u9qRjq9IIa_rlDleww-33 (AdderBlock)
+% Adder (continuous time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_33\_OUT1(t) =ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(t) + ForwardExperiment\_Clock\_delay\_OUT1(t)\]
+% Block: Clock.const1 (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_Clock\_const1\_OUT1(t) = 0.1
+\]
+% Block: Clock.adder (AdderBlock)
+% Adder (continuous time)
+\[
+ForwardExperiment\_Clock\_adder\_OUT1(t) =ForwardExperiment\_Clock\_const1\_OUT1(t) + ForwardExperiment\_Clock\_delay\_OUT1(t)\]
+% Block: Clock.const2 (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_Clock\_const2\_OUT1(t) = 0
+\]
+% Block: Clock.delay (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_Clock.delay
+\[
+ForwardExperiment\_Clock\_delay\_OUT1(t) =
+\begin{cases}
+ForwardExperiment\_Clock\_const2\_OUT1, & t = 0,\\[4pt]
+ForwardExperiment\_Clock\_adder\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (ForwardExperiment\_Clock\_delay\_tau > 0)
+\]
+% Block: ForwardsEuler.delta_t (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_ForwardsEuler\_delta\_t\_OUT1(t) = 0.1
+\]
+% Block: ForwardsEuler.product (ProductBlock)
+% Product (continuous time)
+\[
+ForwardExperiment\_ForwardsEuler\_product\_OUT1(t) =ForwardExperiment\_ForwardsEuler\_delta\_t\_OUT1(t) \cdot ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_28\_OUT1(t)\]
+% Block: ForwardsEuler.delay_value (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_ForwardsEuler.delay_value
+\[
+ForwardExperiment\_ForwardsEuler\_delay\_value\_OUT1(t) =
+\begin{cases}
+ForwardExperiment\_zero\_OUT1, & t = 0,\\[4pt]
+ForwardExperiment\_ForwardsEuler\_sum\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (ForwardExperiment\_ForwardsEuler\_delay\_value\_tau > 0)
+\]
+% Block: ForwardsEuler.sum (AdderBlock)
+% Adder (continuous time)
+\[
+ForwardExperiment\_ForwardsEuler\_sum\_OUT1(t) =ForwardExperiment\_ForwardsEuler\_oKnOVIbmtpoETuER0DH0\_12\_OUT1(t) + ForwardExperiment\_ForwardsEuler\_delay\_value\_OUT1(t)\]
+% Block: ForwardsEuler.zero_one_flipflop (DelayBlock)
+% Delay (continuous time)
+% τ is per-block: tau_ForwardsEuler.zero_one_flipflop
+\[
+ForwardExperiment\_ForwardsEuler\_zero\_one\_flipflop\_OUT1(t) =
+\begin{cases}
+ForwardExperiment\_ForwardsEuler\_zero\_OUT1, & t = 0,\\[4pt]
+ForwardExperiment\_ForwardsEuler\_one\_OUT1(t - 1), & t > 0
+\end{cases}
+\qquad (ForwardExperiment\_ForwardsEuler\_zero\_one\_flipflop\_tau > 0)
+\]
+% Block: ForwardsEuler.zero (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_ForwardsEuler\_zero\_OUT1(t) = 0
+\]
+% Block: ForwardsEuler.one (ConstantBlock)
+% Constant (continuous time)
+\[
+ForwardExperiment\_ForwardsEuler\_one\_OUT1(t) = 1
+\]
+% Block: ForwardsEuler.oKnOVIbmtpoETuER0DH0-12 (ProductBlock)
+% Product (continuous time)
+\[
+ForwardExperiment\_ForwardsEuler\_oKnOVIbmtpoETuER0DH0\_12\_OUT1(t) =ForwardExperiment\_ForwardsEuler\_zero\_one\_flipflop\_OUT1(t) \cdot ForwardExperiment\_ForwardsEuler\_product\_OUT1(t)\]
+
+\end{document}

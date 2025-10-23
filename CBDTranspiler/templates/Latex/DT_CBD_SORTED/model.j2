@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+
+$\text{for } i = 0$
+\[
+\begin{array}{rcl}
+{% for comp in schedules[0] %}
+{% if comp|length == 1 %}
+% Block: {{ comp[0].getBlockName() }} ({{ comp[0].getBlockType() }})
+{{ render_block(comp[0]) | trim }}
+{% else %}
+\left\{
+\begin{array}{rcl}
+{% for block in comp %}
+% Block: {{ block.getBlockName() }} ({{ block.getBlockType() }})
+{{ render_block(block) | trim }}
+{% endfor %}
+\end{array}
+\right. \\
+{% endif %}
+{% endfor %}
+\end{array}
+\]
+
+$\text{for } i > 0$
+\[
+\begin{array}{rcl}
+{% for comp in schedules[1] %}
+{% if comp|length == 1 %}
+% Block: {{ comp[0].getBlockName() }} ({{ comp[0].getBlockType() }})
+{{ render_block(comp[0]) | trim }}
+{% else %}
+\left\{
+\begin{array}{rcl}
+{% for block in comp %}
+% Block: {{ block.getBlockName() }} ({{ block.getBlockType() }})
+{{ render_block(block) | trim }}
+{% endfor %}
+\end{array}
+\right. \\
+{% endif %}
+{% endfor %}
+\end{array}
+\]
+
+\end{document}

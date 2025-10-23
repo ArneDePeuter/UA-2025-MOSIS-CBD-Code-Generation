@@ -78,10 +78,14 @@ class LatexTranspiler(Transpiler):
         def t() -> str:
             return "t"
 
+        def i() -> str:
+            return "i"
+
         ctx.update({
             "out": out,
             "sym": sym,
             "param": param,
             "t": t,
+            "i": i,
         })
         return ctx

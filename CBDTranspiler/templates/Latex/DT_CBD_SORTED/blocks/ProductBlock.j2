@@ -1,0 +1,7 @@
+% Product (discrete time)
+\[
+{{ out("OUT1") }}({{ i() }}) =
+{%- for input in block.getInputPortNames() -%}
+  {{ sym(input) }}({{ i() }}){{ " \cdot " if not loop.last }}
+{%- endfor -%}
+\]
