@@ -40,19 +40,16 @@ class ConstantFolder:
         for block in self.folded:
             prev_blocks.update(self.all_prev_blocks(block))
 
-        for block in self.folded:
-            if isinstance(block, ConstantBlock):
-                continue
-            self.cbd.removeBlock(block)
-            for port in block.getInputPorts():
-                self.cbd.removeInputPort(port)
-
         to_update = self.folded - prev_blocks
+
+        for block in self.folded:
+            self.cbd.removeBlock(block)
 
         for block, const_value in to_fold:
             if block not in to_update:
                 continue
             if isinstance(block, ConstantBlock):
+                self.cbd.addBlock(block)
                 continue
 
             const_block = ConstantBlock(f"{block.getPath()}_folded", value=const_value)
