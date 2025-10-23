@@ -30,8 +30,9 @@ class ToFold(CBD):
         self.addConnection("mul", "add2", output_port_name="OUT1", input_port_name="IN2")
 
 cbd = ToFold()
-folder = ConstantFolder(cbd)
+folded_cbd = ConstantFolder.fold(cbd)
+
+assert folded_cbd.getBlockByName("ToFold.mul_folded").getValue() == 15
+
 print(GraphBuilder(cbd).build(0).to_dot())
-cbd = folder.fold()
-assert cbd.getBlockByName("ToFold.mul_folded").getValue() == 15
-print(GraphBuilder(cbd).build(0).to_dot())
+print(GraphBuilder(folded_cbd).build(0).to_dot())

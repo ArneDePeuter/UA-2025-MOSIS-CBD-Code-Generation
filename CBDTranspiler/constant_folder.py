@@ -3,12 +3,18 @@ from pyCBD.lib.std import *
 from collections import deque
 from typing import Optional
 import math
+from functools import lru_cache
 
 class ConstantFolder:
     def __init__(self, cbd:  CBD):
         self.cbd = cbd.flattened()
         self.visited = set()
         self.folded = set()
+
+    @staticmethod
+    def fold(cbd: CBD):
+        folder = ConstantFolder(cbd)
+        return folder._fold()
 
     @staticmethod
     def all_prev_blocks(block: BaseBlock) -> set[BaseBlock]:
@@ -25,33 +31,26 @@ class ConstantFolder:
                         q.append(src_block)
         return parents
 
-    def fold(self):
-        to_fold = []
-
+    def _fold(self):
         for block in self.cbd.getBlocks():
             if block in self.visited:
                 continue
-
-            const_value = self.fold_block(block)
-            if const_value is not None:
-                to_fold.append((block, const_value))
+            self.fold_block(block)
 
         prev_blocks = set()
         for block in self.folded:
             prev_blocks.update(self.all_prev_blocks(block))
 
-        to_update = self.folded - prev_blocks
-
         for block in self.folded:
             self.cbd.removeBlock(block)
 
-        for block, const_value in to_fold:
-            if block not in to_update:
-                continue
+        to_update = self.folded - prev_blocks
+        for block in to_update:
             if isinstance(block, ConstantBlock):
                 self.cbd.addBlock(block)
                 continue
 
+            const_value = self.fold_block(block)
             const_block = ConstantBlock(f"{block.getPath()}_folded", value=const_value)
             self.cbd.addBlock(const_block)
 
@@ -69,9 +68,9 @@ class ConstantFolder:
                         output_port_name="OUT1",
                         input_port_name=target_port.name
                     )
-
         return self.cbd
 
+    @lru_cache(maxsize=None)
     def fold_block(self, block: BaseBlock) -> Optional[int]:
         self.visited.add(block)
         func = getattr(self, "fold_" + type(block).__name__.replace("Block", "").lower(), None)
