@@ -1,0 +1,19 @@
+/* Execute one simulation step */
+void cbd_step_0(CBDState* state) {
+    /* Compute blocks in dependency order */
+    {% for comp in schedules[0] %}
+        {% if comp|length == 1 %}
+    /* Block: {{ comp[0].getBlockName() }} ({{ comp[0].getBlockType() }}) */
+    {{ render_block(comp[0]) | trim }}
+        {% else %}
+    /* WARNING: Algebraic loop detected (size {{ comp|length }}) */
+            {% for block in comp %}
+    /* Block: {{ block.getBlockName() }} ({{ block.getBlockType() }}) */
+    {{ render_block(block) | trim }}
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+
+    /* Update iteration */
+    state->iteration++;
+}

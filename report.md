@@ -2,15 +2,14 @@
 
 ## Implementation
 
-First, I cleaned up the template file to match my coding style, adding type hints and integrating Jinja2 for cleaner template separation. I also simplified block creation by organizing templates into a directory based on the Python class name.
+First, I cleaned up the template file to match my coding style, adding type hints and integrating Jinja2 for cleaner template separation.
+The model.j2 template gets provided a context, which can be extended by subclassing.
 
-By default, the context is populated with the class attributes, along with `input_ids`, `output_ids`, and `input_refs`. This makes it easy to add new blocks—you simply create a new template file corresponding to the Python class, and the system handles the rest.
+This implementation adds to functionality so you can easily define new target languages, such as Go or Rust.
 
-I also added an option to define new target high-level languages (HLLs), such as Go or Rust.
+For dependency graph creation, I implemented a `GraphBuilder` class.
 
-For dependency graph creation, I implemented a `GraphBuilder` class. It supports weak edges—edges that are only needed at iteration 0, such as the initial condition of a delay block.
-
-The `GraphBuilder` can construct two graphs: one for iteration 0 and another for iteration n > 0. The build function also includes an optional `outputs` parameter, allowing pruning of irrelevant nodes for optimization.
+This builder can generate a graph for any given iteration timestep. Thus I then modified the template that at a different dep graph for the code generation.
 
 In hindsight, I may have overengineered this part of the assignment, but it made architectural sense to me at the time.
 
@@ -76,16 +75,30 @@ I implemented the **Forward Euler** and **Backward Euler** CBD blocks. I then cr
 
 For timing, I designed a **custom Clock** block using draw.io. During template generation, I observed a clock embedded inside the state; I removed it as **redundant**. Timing should have a single source of truth, and all behavior should be **encapsulated within CBD blocks**.
 
-After executing the simulation I got following results:
+After executing the simulation I got following results (using the c simulator):
 
 | Experiment         |   Delta t |   Result |       Error |
 |:-------------------|----------:|---------:|------------:|
-| BackwardExperiment |     0.001 |  3.21259 | 9.6896e-05  |
-| BackwardExperiment |     0.01  |  3.21346 | 0.000966896 |
-| BackwardExperiment |     0.1   |  3.22219 | 0.0096989   |
-| ForwardExperiment  |     0.001 |  3.21258 | 8.6896e-05  |
-| ForwardExperiment  |     0.01  |  3.21336 | 0.000870896 |
-| ForwardExperiment  |     0.1   |  3.22123 | 0.0087359   |
+| BackwardExperiment |     0.001 |  3.21258 | 8.6896e-05  |
+| BackwardExperiment |     0.01  |  3.21336 | 0.000870896 |
+| BackwardExperiment |     0.1   |  3.22123 | 0.0087359   |
+| ForwardExperiment  |     0.001 |  3.21214 | 0.000348104 |
+| ForwardExperiment  |     0.01  |  3.20902 | 0.0034731   |
+| ForwardExperiment  |     0.1   |  3.17812 | 0.0343761   |
 
 Indicating that **Backward Euler** is slightly more accurate than **Forward Euler**, especially at larger time steps.
 And obviously that smaller time steps yield more accurate results for both methods.
+
+For extra context this was the output using the python simulator:
+
+| Experiment         |   Delta t |   Result |       Error |
+|:-------------------|----------:|---------:|------------:|
+| BackwardExperiment |     0.001 |  3.21258 | 8.70778e-05 |
+| BackwardExperiment |     0.01  |  3.21336 | 0.000871029 |
+| BackwardExperiment |     0.1   |  3.22123 | 0.0087355   |
+| ForwardExperiment  |     0.001 |  3.21237 | 0.00012553  |
+| ForwardExperiment  |     0.01  |  3.21124 | 0.00125503  |
+| ForwardExperiment  |     0.1   |  3.19997 | 0.0125234   |
+
+Indicating also that the C simulator is more precise.
+

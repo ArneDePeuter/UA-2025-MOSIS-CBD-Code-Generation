@@ -1,91 +1,49 @@
 from collections import defaultdict, deque
-from typing import Dict, Generic, Set, TypeVar, List, Optional, Tuple
+from typing import Dict, Generic, Set, TypeVar, List
+
+from pyCBD.Core import CBD, BaseBlock
+from pyCBD.lib.std import DelayBlock
+
+
+class GraphBuilder:
+    def __init__(self, cbd: CBD):
+        self.cbd = cbd.flattened()
+        self.delay_blocks = set([block for block in self.cbd.getBlocks() if isinstance(block, DelayBlock)])
+        self.normal_blocks = set([block for block in self.cbd.getBlocks() if block not in self.delay_blocks])
+
+    def build(self, iteration: int = 0) -> "Graph[BaseBlock]":
+        graph = Graph[BaseBlock]()
+        for block in self.normal_blocks:
+            for dep in block.getDependencies(iteration):
+                graph.add_edge(dep.block, block)
+
+        for block in self.delay_blocks:
+            if iteration == 0:
+                ic_block = block.getInputPortByName("IC").getIncoming().source.block
+                graph.add_edge(ic_block, block)
+            else:
+                in1_block = block.getInputPortByName("IN1").getIncoming().source.block
+                if in1_block not in graph.nodes:
+                    graph.add_edge(in1_block, block)
+        return graph
 
 T = TypeVar('T')
-
-class GraphBuilder(Generic[T]):
-    def __init__(self):
-        self.successors = defaultdict(list)
-        self.predecessors = defaultdict(list)
-        self.nodes = set()
-        self.weak_edges: Set[Tuple[T, T]] = set()
-
-    def add_edge(self, from_node: T, to_node: T, weak: Optional[bool] = False) -> None:
-        self.successors[from_node].append(to_node)
-        self.predecessors[to_node].append(from_node)
-        self.nodes.add(from_node)
-        self.nodes.add(to_node)
-        if weak:
-            self.weak_edges.add((from_node, to_node))
-
-    @staticmethod
-    def _reverse_reachable(pred: defaultdict[T, List[T]], nodes: Set[T], outs: Set[T]) -> Set[T]:
-        if not outs:
-            return set()
-        keep = set()
-        q = deque([o for o in outs if o in nodes])
-        keep.update(q)
-        while q:
-            v = q.popleft()
-            for p in pred[v]:
-                if p not in keep:
-                    keep.add(p)
-                    q.append(p)
-        return keep
-
-    def build(self, outputs: Optional[Set[T]] = None) -> Tuple["Graph[T]", "Graph[T]"]:
-        """
-        Build two dependency graphs:
-          - iter_0: includes all edges (strong + weak)
-          - iter_n: includes only strong edges (weak edges removed)
-        If `outputs` is provided, both graphs are pruned to nodes reverse-reachable from `outputs`
-        under their respective active edge sets.
-        """
-        # iter_0: all edges
-        suc_0 = self.successors.copy()
-        pred_0 = self.predecessors.copy()
-        nodes_0 = set(self.nodes)
-
-        # iter_n: only strong edges
-        suc_n = defaultdict(list)
-        pred_n = defaultdict(list)
-        for u, outs in self.successors.items():
-            for v in outs:
-                if (u, v) not in self.weak_edges:
-                    suc_n[u].append(v)
-                    pred_n[v].append(u)
-        nodes_n = set(self.nodes)
-
-        # Optional pruning
-        if outputs:
-            keep0 = self._reverse_reachable(pred_0, nodes_0, outputs)
-            if keep0:
-                suc_0 = defaultdict(list, {u: [v for v in suc_0[u] if v in keep0]
-                                           for u in keep0})
-                pred_0 = defaultdict(list, {v: [u for u in pred_0[v] if u in keep0]
-                                           for v in keep0})
-
-            keepn = self._reverse_reachable(pred_n, nodes_n, outputs)
-            if keepn:
-                suc_n = defaultdict(list, {u: [v for v in suc_n[u] if v in keepn]
-                                           for u in keepn})
-                pred_n = defaultdict(list, {v: [u for u in pred_n[v] if u in keepn]
-                                           for v in keepn})
-
-        iter_0 = Graph(successors=suc_0, predecessors=pred_0)
-        iter_n = Graph(successors=suc_n, predecessors=pred_n)
-        return iter_0, iter_n
-
 
 class Graph(Generic[T]):
     def __init__(
         self,
-        successors: defaultdict[str, List[T]],
-        predecessors: defaultdict[str, List[T]]
+        successors: defaultdict[str, List[T]] = None,
+        predecessors: defaultdict[str, List[T]] = None,
     ):
-        self.successors = successors
-        self.predecessors = predecessors
-        self.nodes = set(successors.keys()) | set(predecessors.keys())
+        self.successors = successors or defaultdict(list)
+        self.predecessors = predecessors or defaultdict(list)
+        self.nodes = set(self.successors.keys()) | set(self.predecessors.keys())
+
+    def add_edge(self, from_node: T, to_node: T) -> None:
+        self.successors[from_node].append(to_node)
+        self.predecessors[to_node].append(from_node)
+        self.nodes.add(from_node)
+        self.nodes.add(to_node)
 
     def tarjan_scc(self) -> List[List[T]]:
         """
@@ -94,7 +52,7 @@ class Graph(Generic[T]):
 
         Derived from the pesudocode in the Wikipedia article:
         https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm
-        
+
         Returns:
             A list of SCCs, where each SCC is a list of nodes.
         """
@@ -135,12 +93,12 @@ class Graph(Generic[T]):
                 strongconnect(v)
 
         return sccs
-    
+
     def topological_sort(self) -> List[List[T]]:
         """
         Perform topological sort on the dependency graph to determine
         the order in which blocks should be computed.
-        
+
         Returns:
             A list of blocks in topological order, where each element is
             a list (component) of blocks. Single-element lists are simple
@@ -151,13 +109,13 @@ class Graph(Generic[T]):
         """
         # Get Strongly Connected Components
         sscs = self.tarjan_scc()
-        
+
         # Order the components based on dependencies between them
         comp_id: Dict[T, int] = {}
         for i, comp in enumerate(sscs):
             for node in comp:
                 comp_id[node] = i
-            
+
         adj: Dict[int, Set[int]] = defaultdict(set)
         in_degree: Dict[int, int] = {i: 0 for i in range(len(sscs))}
 
@@ -168,7 +126,7 @@ class Graph(Generic[T]):
                 if c_v != c_w and c_w not in adj[c_v]:
                     adj[c_v].add(c_w)
                     in_degree[c_w] += 1
-        
+
         q = deque([c for c, d in in_degree.items() if d == 0])
         sorted_comps: List[List[T]] = []
 
@@ -182,14 +140,14 @@ class Graph(Generic[T]):
 
         if sum(in_degree.values()) != 0:
             raise ValueError("Graph has at least one cycle; topological sort not possible.")
-    
+
         return sorted_comps
 
     def detect_algebraic_loops(self) -> List[List[T]]:
         """
         Detect algebraic loops (strongly connected components) in the
         dependency graph.
-        
+
         Returns:
             A list of strongly connected components, where each SCC is
             a list of blocks that form a cycle.
@@ -215,7 +173,7 @@ class Graph(Generic[T]):
         """
 
         def node_label(n: T) -> str:
-            return str(type(n).__name__)
+            return str(n.getBlockName()) if isinstance(n, BaseBlock) else str(n)
 
         items = [(n, node_label(n)) for n in self.nodes]
 

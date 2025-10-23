@@ -26,6 +26,7 @@ class LatexTranspiler(Transpiler):
         super().__init__(
             cbd=cbd,
             target=target.__path__[0],
+            max_history=1
         )
 
     @staticmethod

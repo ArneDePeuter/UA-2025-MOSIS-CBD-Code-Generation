@@ -25,7 +25,11 @@ int main(int argc, char* argv[]) {
     /* Simulation loop */
     for (int iter = 0; iter < num_iterations; iter++) {
         /* Execute one step */
-        cbd_step(&state);
+        if (iter == 0) {
+            cbd_step_0(&state);
+        } else {
+            cbd_step(&state);
+        }
 
         /* Write trace data */
         fprintf(trace_file, "%d", state.iteration);

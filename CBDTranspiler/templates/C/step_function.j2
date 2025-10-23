@@ -1,15 +1,15 @@
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    {% for comp in schedule_0 %}
+    {% for comp in schedules[1] %}
         {% if comp|length == 1 %}
-    /* Block: {{ comp[0].name }} ({{ comp[0].type }}) */
-    {{ render_block(comp[0].obj) | trim }}
+    /* Block: {{ comp[0].getBlockName() }} ({{ comp[0].getBlockType() }}) */
+    {{ render_block(comp[0]) | trim }}
         {% else %}
     /* WARNING: Algebraic loop detected (size {{ comp|length }}) */
-            {% for b in comp %}
-    /* Block: {{ b.name }} ({{ b.type }}) */
-    {{ render_block(b.obj) | trim }}
+            {% for block in comp %}
+    /* Block: {{ block.getBlockName() }} ({{ block.getBlockType() }}) */
+    {{ render_block(block) | trim }}
             {% endfor %}
         {% endif %}
     {% endfor %}

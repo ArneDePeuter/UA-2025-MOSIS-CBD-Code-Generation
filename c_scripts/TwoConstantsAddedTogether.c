@@ -35,12 +35,25 @@ void cbd_init(CBDState* state) {
     }
 }
 /* Execute one simulation step */
-void cbd_step(CBDState* state) {
+void cbd_step_0(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: const1 (ConstantBlock) */
-    state->signals[0][state->current_idx] = 3.7;
     /* Block: const2 (ConstantBlock) */
     state->signals[2][state->current_idx] = 5;
+    /* Block: const1 (ConstantBlock) */
+    state->signals[0][state->current_idx] = 3.7;
+    /* Block: adder (AdderBlock) */
+    state->signals[1][state->current_idx] =state->signals[0][state->current_idx] + state->signals[2][state->current_idx];
+
+    /* Update iteration */
+    state->iteration++;
+}
+/* Execute one simulation step */
+void cbd_step(CBDState* state) {
+    /* Compute blocks in dependency order */
+    /* Block: const2 (ConstantBlock) */
+    state->signals[2][state->current_idx] = 5;
+    /* Block: const1 (ConstantBlock) */
+    state->signals[0][state->current_idx] = 3.7;
     /* Block: adder (AdderBlock) */
     state->signals[1][state->current_idx] =state->signals[0][state->current_idx] + state->signals[2][state->current_idx];
 
@@ -74,7 +87,11 @@ int main(int argc, char* argv[]) {
     /* Simulation loop */
     for (int iter = 0; iter < num_iterations; iter++) {
         /* Execute one step */
-        cbd_step(&state);
+        if (iter == 0) {
+            cbd_step_0(&state);
+        } else {
+            cbd_step(&state);
+        }
 
         /* Write trace data */
         fprintf(trace_file, "%d", state.iteration);
