@@ -4,49 +4,51 @@ Authors: Arne De Peuter, Patryk Pilichowski
 
 ---
 
+`uv` was used as the Python package manager. To run any of the scripts, execute:
 
-`uv` was used as a python package manger. To run any of the scripts run: `uv run <filename>`
+```bash
+uv run <filename>
+```
 
-For example `uv run task1.py`
+For example:
+
+```bash
+uv run task1.py
+```
 
 ---
+
 # Part 1: CBD to C Code Generation (Transpilation)
 
 ## Implementation
 
-We implemented a base transpiler class, which takes in a directory of templates.
-This transpiler class generates code based on the template in `model.j2`. A basic context gets passed with the schedules etc..
+We implemented a base `Transpiler` class that takes a directory of Jinja templates as input. It generates code based on the `model.j2` template, using a context containing schedules and other model data.
 
-Then we implemented a `CTranspiler` subclass, which extends the base transpiler to add C-specific functionality.
+Next, we implemented a `CTranspiler` subclass, which extends the base transpiler to add C-specific functionality.
 
-Then we implemented a graphbuilder to create dependency graphs for the CBD models, depending on each timestep.
-Currently a Transpiler only has 2 dependency graph, at timestep 0 and timestep > 0.
+We also implemented a graph builder to create dependency graphs for the CBD models at each timestep. Currently, the transpiler maintains two dependency graphs: one for timestep `t = 0` and one for `t > 0`.
 
-Then we implemented Tarjan's algorithm for strongly connected component detection, which is used for topological sorting and algebraic loop detection.
+Tarjan's algorithm was implemented for strongly connected component detection, which supports topological sorting and algebraic loop detection. For debugging purposes, the dependency graph also provides a `to_dot` function.
 
-For debug purpose the dependency graph also has a `to_dot` function.
-
-In hindsight, we may have overengineered this part of the assignment, but it made architectural sense to me at the time.
+In hindsight, this part may have been slightly overengineered, but it made architectural sense at the time.
 
 ## Testing and Validation
 
-We used Draw.io to design the diagrams. All drawn diagrams can be found in the `CBDS/diagrams` directory.
+We used Draw.io to design the CBD diagrams, stored in the `CBDS/diagrams` directory. Using the `DrawioConvert` library, we converted these diagrams into Python classes and stored them in the `CBDS` directory, treating it as a lightweight CBD library.
 
-Then we converted them to Python classes using the `DrawioConvert` library. We put every single generated class in the
-`CBDS` directory and handled that directory as a "python library" for all drawn CBDS.
+Utility functions were created to run simulations:
 
-Then we created utility functions to run the simulation: 
- - `py_simulate`: simulate a given CBD and output in a csv file
- - `c_generate`: generate a .c file given a cbd file
-- `c_simulate`: execute a cbd or given .c file and output a csv file
+* `py_simulate`: simulate a given CBD and export results as a CSV file
+* `c_generate`: generate a `.c` file from a CBD file
+* `c_simulate`: execute a CBD or `.c` file and export results as a CSV file
 
-Then we created another function that compares CSV files by verifying matching headers and checking whether corresponding values fall within a given tolerance.
+A comparison function verifies that corresponding CSV files match within a given tolerance.
 
-The generated C code can be found in the `c_scripts` directory, and the resulting CSV files are stored in the `simulation_results` directory.
+Generated C code is located in `c_scripts`, and the resulting CSV files are in `simulation_results`.
 
-##### Adding two constants:
+#### Adding Two Constants
 
-Drawio Diagram:
+Draw.io Diagram:
 
 ![](images/adding_two_constants_drawio.png)
 
@@ -54,21 +56,22 @@ Drawio Diagram:
 
 [Generated C Code](./c_scripts/TwoConstantsAddedTogether.c)
 
-The script returned this output:
+Output:
+
 ```
 Simulation complete: 5 iterations
 C and Python simulation results match (within tolerance)!
 Comparison for TwoConstantsAddedTogether: Success
 ```
-Optionally you can validate the output csv files:
 
-[python output](./simulation_results/TwoConstantsAddedTogetherC.csv)
+Optional CSV validation:
 
-[C output](./simulation_results/TwoConstantsAddedTogetherPY.csv)
+* [Python output](./simulation_results/TwoConstantsAddedTogetherC.csv)
+* [C output](./simulation_results/TwoConstantsAddedTogetherPY.csv)
 
-##### Counter:
+#### Counter
 
-Drawio Diagram:
+Draw.io Diagram:
 
 ![](images/counter_drawio.png)
 
@@ -76,60 +79,56 @@ Drawio Diagram:
 
 [Generated C Code](./c_scripts/Counter.c)
 
-The script returned this output:
+Output:
+
 ```
 Simulation complete: 5 iterations
 C and Python simulation results match (within tolerance)!
 Comparison for Counter: Success
 ```
-Optionally you can validate the output csv files:
 
-[python output](./simulation_results/CounterC.csv)
+Optional CSV validation:
 
-[C output](./simulation_results/CounterPY.csv)
+* [Python output](./simulation_results/CounterC.csv)
+* [C output](./simulation_results/CounterPY.csv)
 
-**For adding the two constants and the counter, their output were the same in both Python and C simulations. The only difference is precision, one has leading zeros while the other does not, but the values are "equal".**
+**For both the addition and counter examples, the Python and C simulations produced identical outputs, differing only in formatting (leading zeros).**
 
 ---
 
 # Part 2: Integration Methods
 
-### Forwards euler
+## Forward Euler
 
 ![forwards](./images/forwards.png)
 
-This is our forwardseuler implementation. The idea is the following.
-At each timestep we need the current function value multiplied by the delta t.
-Only at the first timestep we want to ignore it, because this would be too much.
-To ignore it we added a delay block, at t=0 it multiplies the surface area by 0, thus ignoring it.
-At all other t's it multiplies it by one thus acknowledging it. We sum all the surfaces by using a delayblock as memory.
+This is our **Forward Euler** implementation. At each timestep, we multiply the current function value by the time increment (`delta_t`). At `t = 0`, this term is ignored using a delay block that multiplies by zero. For all subsequent timesteps, the block multiplies by one, thus including the contribution. The accumulated surface areas are summed using a delay block as memory.
 
-### Backwards euler
+## Backward Euler
 
 ![backwards](./images/backwards.png)
 
-This is our backwardseuler implementation. At each timestep we need the previous input value.
-So we delay the input. Then accumulate all surface areas the same as before.
+This is our **Backward Euler** implementation. Each timestep requires the previous input value, which we obtain by delaying the input. The accumulation of surface areas is handled in the same way as in the Forward Euler implementation.
 
-### G
+## G
 
 ![g](./images/g.png)
 
-### Clock
+## Clock
 
-For timing, We designed a **custom Clock** block using draw.io. During template generation, We observed a clock embedded inside the state; We removed it as **redundant**. Timing should have a single source of truth, and all behavior should be **encapsulated within CBD blocks**.
+We designed a custom `Clock` block in Draw.io. During template generation, we noticed that the state already contained a clock, which was redundant. Timing should have a single source of truth, encapsulated within the CBD blocks.
 
-This is our clock implementation:
+Clock implementation:
+
 ![clock](images/clock.png)
 
-### Update python CBDS
+## Updated Python CBDs
 
-Then we updated the python CBDS, so that forwards and backwards euler take in a delta T when initialised.
-And the clock takes in a delta t and also an initial time.
+We updated the Python CBDs so that both Forward and Backward Euler blocks accept `delta_t` during initialization. The Clock block now also takes an initial time `t0` and `delta_t`.
 
-### Experiments
+## Experiments
 
-Finally our experiment setup looks like this.
+Below are the Python CBD setups for the Forward and Backward Euler experiments:
 
 ```python
 class ForwardExperiment(CBD):
@@ -158,7 +157,9 @@ class BackwardExperiment(CBD):
         self.addConnection("zero", "BackwardsEuler", output_port_name='OUT1', input_port_name='IC')
 ```
 
-After executing the simulation We got following results (using the c simulator):
+### Results
+
+Results from the C simulator:
 
 | Experiment         |   Delta t |   Result |       Error |
 |:-------------------|----------:|---------:|------------:|
@@ -169,10 +170,9 @@ After executing the simulation We got following results (using the c simulator):
 | ForwardExperiment  |     0.01  |  3.20902 | 0.0034731   |
 | ForwardExperiment  |     0.1   |  3.17812 | 0.0343761   |
 
-Indicating that **Backward Euler** is slightly more accurate than **Forward Euler**, especially at larger time steps.
-And obviously that smaller time steps yield more accurate results for both methods.
+These results confirm that **Backward Euler** is more accurate than **Forward Euler**, especially for larger timesteps. As expected, smaller timesteps improve accuracy for both methods.
 
-For extra context this was the output using the python simulator:
+For reference, results from the Python simulator:
 
 | Experiment         |   Delta t |   Result |       Error |
 |:-------------------|----------:|---------:|------------:|
@@ -183,31 +183,30 @@ For extra context this was the output using the python simulator:
 | ForwardExperiment  |     0.01  |  3.21124 | 0.00125503  |
 | ForwardExperiment  |     0.1   |  3.19997 | 0.0125234   |
 
-Indicating also that the C simulator is more precise.
+This also indicates that the C simulator produces slightly more precise results.
 
 ---
-# Part 3: Latex generation
 
-For this we generated A LatexTranspiler, and created 3 templates:
-`CT-CBD`, `DT-CBD`, and `DT-CBD-SORTED`.
+# Part 3: LaTeX Generation
 
-We generated all the .tex files that were requested, you can find them in the `latex_files` directory.
+We implemented a `LatexTranspiler` and created three templates: `CT-CBD`, `DT-CBD`, and `DT-CBD-SORTED`. All requested `.tex` files were generated and can be found in the `latex_files` directory.
 
 ---
-# Part 4: Additional tasks
+
+# Part 4: Additional Tasks
 
 ## Task 2: Constant Folding Optimization
 
-To implement this we created a constant folder class. Instead of folding during genertion our constant folder takes in a CBD and folds the CBD.
+We implemented a constant folder class that optimizes CBDs by folding constants before code generation. Instead of folding during transpilation, the folder takes a CBD as input and folds it in place.
 
-This is an example before folding:
+Example before folding:
 
 ![before fold](./images/before_fold.png)
 
-And after folding:
+After folding:
 
 ![after fold](./images/after_fold.png)
 
-# Task 3: Initialization vs. Iteration Code Separation (5%)
+## Task 3: Initialization vs. Iteration Code Separation (5%)
 
-This was already done in part1.
+This was already addressed in Part 1.
