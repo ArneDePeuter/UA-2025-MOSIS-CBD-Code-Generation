@@ -23,6 +23,9 @@ class GraphBuilder:
                 graph.add_edge(ic_block, block)
             else:
                 in1_block = block.getInputPortByName("IN1").getIncoming().source.block
+                # TODO: optimization:
+                #  what if IN1 comes from a whole another SCC?
+                #  iteration 0 might now have an unconnected cloud of nodes
                 if in1_block not in graph.nodes:
                     graph.add_edge(in1_block, block)
         return graph

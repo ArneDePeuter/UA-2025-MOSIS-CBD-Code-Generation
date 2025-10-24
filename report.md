@@ -2,23 +2,24 @@
 
 ## Implementation
 
-First, I cleaned up the template file to match my coding style, adding type hints and integrating Jinja2 for cleaner template separation.
-The model.j2 template gets provided a context, which can be extended by subclassing.
+We implemented a base transpiler class, which takes in a directory of templates.
+This transpiler class generates code based on the template in `model.j2`. A basic context gets passed with the schedules etc..
 
-This implementation adds to functionality so you can easily define new target languages, such as Go or Rust.
+Then we implemented a `CTranspiler` subclass, which extends the base transpiler to add C-specific functionality.
 
-For dependency graph creation, I implemented a `GraphBuilder` class.
+Then we implemented a graphbuilder to create dependency graphs for the CBD models, depending on each timestep.
+Currently a Transpiler only has 2 dependency graph, at timestep 0 and timestep > 0.
 
-This builder can generate a graph for any given iteration timestep. Thus I then modified the template that at a different dep graph for the code generation.
+Then we implemented Tarjan's algorithm for strongly connected component detection, which is used for topological sorting and algebraic loop detection.
 
-In hindsight, I may have overengineered this part of the assignment, but it made architectural sense to me at the time.
+In hindsight, we may have overengineered this part of the assignment, but it made architectural sense to me at the time.
 
-The builder successfully generates the graph. For strongly connected component (SCC) detection, I implemented Tarjan's algorithm, which returns a list of SCCs. This function is then used for topological sorting and detecting algebraic loops.
+The builder successfully generates the graph. For strongly connected component (SCC) detection, We implemented Tarjan's algorithm, which returns a list of SCCs. This function is then used for topological sorting and detecting algebraic loops.
 
 ## Testing and Validation
 
-I used Draw.io to design the diagrams, converting them to Python classes using the `DrawioConvert` library.
-I implemented a function to generate a CSV file from the Python simulation results. To test, I executed the C simulation and generated a CSV file from that as well. Another function compares these CSV files by verifying matching headers and checking whether corresponding values fall within a given tolerance.
+We used Draw.io to design the diagrams, converting them to Python classes using the `DrawioConvert` library.
+We implemented a function to generate a CSV file from the Python simulation results. To test, We executed the C simulation and generated a CSV file from that as well. Another function compares these CSV files by verifying matching headers and checking whether corresponding values fall within a given tolerance.
 The diagrams are located in the `CBDS/diagrams` directory. The generated C code can be found in the `c_scripts` directory, and the resulting CSV files are stored in the `simulation_results` directory.
 
 ##### Adding two constants:
@@ -71,11 +72,11 @@ Optionally you can validate the output csv files:
 
 # Part 2: Integration Methods
 
-I implemented the **Forward Euler** and **Backward Euler** CBD blocks. I then created a dedicated block for the function **g**, followed by a CBD block for the **experiment setup**.
+We implemented the **Forward Euler** and **Backward Euler** CBD blocks. We then created a dedicated block for the function **g**, followed by a CBD block for the **experiment setup**.
 
-For timing, I designed a **custom Clock** block using draw.io. During template generation, I observed a clock embedded inside the state; I removed it as **redundant**. Timing should have a single source of truth, and all behavior should be **encapsulated within CBD blocks**.
+For timing, We designed a **custom Clock** block using draw.io. During template generation, We observed a clock embedded inside the state; We removed it as **redundant**. Timing should have a single source of truth, and all behavior should be **encapsulated within CBD blocks**.
 
-After executing the simulation I got following results (using the c simulator):
+After executing the simulation We got following results (using the c simulator):
 
 | Experiment         |   Delta t |   Result |       Error |
 |:-------------------|----------:|---------:|------------:|
@@ -102,3 +103,9 @@ For extra context this was the output using the python simulator:
 
 Indicating also that the C simulator is more precise.
 
+# Part 3: Latex generation
+
+For this we generated A LatexTranspiler, and created 3 templates:
+`CT-CBD`, `DT-CBD`, and `DT-CBD-SORTED`.
+
+We generated all the .tex files that were requested, you can find them in the `latex_files` directory.
