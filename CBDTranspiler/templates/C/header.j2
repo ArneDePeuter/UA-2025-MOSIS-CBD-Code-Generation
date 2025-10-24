@@ -16,3 +16,14 @@
 #define MAX_ITERATIONS 1000
 #define HISTORY_SIZE {{ history_size }}
 #define NUM_SIGNALS {{ num_signals }}
+
+/* Signal Name Macros */
+{% for i in range(signal_macros | length) %}
+#define {{ signal_macros[i] }} {{ signal_macro_indices[i] }}
+{% endfor %}
+
+/* Signal Access Macros */
+#define GET(sig) (state->signals[sig][state->current_idx])
+#define GET_PREV(sig) (state->signals[sig][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE])
+#define SET(sig, val) (state->signals[sig][state->current_idx] = (val))
+

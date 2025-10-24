@@ -1,5 +1,5 @@
-state->signals[{{ idx("OUT1") }}][state->current_idx] =
+SET({{ macro("OUT1") }},
     {%- for input in block.getInputPortNames() -%}
-        {{ ref(input) }}{{ " * " if not loop.last }}
+        GET({{ macro_ref(input) }}){{ " * " if not loop.last }}
     {%- endfor -%}
-;
+);

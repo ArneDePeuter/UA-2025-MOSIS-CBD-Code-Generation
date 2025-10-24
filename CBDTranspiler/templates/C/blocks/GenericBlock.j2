@@ -1,1 +1,1 @@
-state->signals[{{ idx("OUT1") }}][state->current_idx] = {{ block.getBlockOperator().lower() }}({{ ref("IN1") }});
+SET({{ macro("OUT1") }}, {{ block.getBlockOperator().lower() }}(GET({{ macro_ref("IN1") }})));

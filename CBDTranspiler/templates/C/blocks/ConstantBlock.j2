@@ -1,1 +1,1 @@
-state->signals[{{ idx("OUT1") }}][state->current_idx] = {{ block.getValue() }};
+SET({{ macro("OUT1") }}, {{ block.getValue() }});

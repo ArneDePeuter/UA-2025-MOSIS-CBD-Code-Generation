@@ -16,6 +16,33 @@
 #define MAX_ITERATIONS 1000
 #define HISTORY_SIZE 2
 #define NUM_SIGNALS 19
+
+/* Signal Name Macros */
+#define BackwardsEuler_delay_input_OUT1 15
+#define BackwardsEuler_delay_sum_OUT1 17
+#define BackwardsEuler_delta_t_OUT1 13
+#define BackwardsEuler_prod_OUT1 16
+#define BackwardsEuler_sum_OUT1 18
+#define BackwardsEuler_zero_OUT1 14
+#define Clock_adder_OUT1 10
+#define Clock_const1_OUT1 9
+#define Clock_const2_OUT1 11
+#define Clock_delay_OUT1 12
+#define g_z7u9qRjq9IIa_rlDleww_10_OUT1 3
+#define g_z7u9qRjq9IIa_rlDleww_14_OUT1 4
+#define g_z7u9qRjq9IIa_rlDleww_18_OUT1 5
+#define g_z7u9qRjq9IIa_rlDleww_25_OUT1 6
+#define g_z7u9qRjq9IIa_rlDleww_28_OUT1 7
+#define g_z7u9qRjq9IIa_rlDleww_33_OUT1 8
+#define g_z7u9qRjq9IIa_rlDleww_6_OUT1 1
+#define g_z7u9qRjq9IIa_rlDleww_8_OUT1 2
+#define zero_OUT1 0
+
+/* Signal Access Macros */
+#define GET(sig) (state->signals[sig][state->current_idx])
+#define GET_PREV(sig) (state->signals[sig][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE])
+#define SET(sig, val) (state->signals[sig][state->current_idx] = (val))
+
 /* CBD State Structure */
 typedef struct {
     double signals[NUM_SIGNALS][HISTORY_SIZE];  /* Signal values with history */
@@ -37,60 +64,60 @@ void cbd_init(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step_0(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: BackwardsEuler.zero (ConstantBlock) */
-    state->signals[14][state->current_idx] = 0;
     /* Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock) */
-    state->signals[6][state->current_idx] = 2;
+    SET(g_z7u9qRjq9IIa_rlDleww_25_OUT1, 2);
     /* Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock) */
-    state->signals[2][state->current_idx] = 3;
-    /* Block: Clock.const2 (ConstantBlock) */
-    state->signals[11][state->current_idx] = 0;
+    SET(g_z7u9qRjq9IIa_rlDleww_8_OUT1, 3);
     /* Block: BackwardsEuler.delta_t (ConstantBlock) */
-    state->signals[13][state->current_idx] = 0.1;
-    /* Block: zero (ConstantBlock) */
-    state->signals[0][state->current_idx] = 0;
+    SET(BackwardsEuler_delta_t_OUT1, 0.1);
+    /* Block: BackwardsEuler.zero (ConstantBlock) */
+    SET(BackwardsEuler_zero_OUT1, 0);
     /* Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock) */
-    state->signals[1][state->current_idx] = 2;
+    SET(g_z7u9qRjq9IIa_rlDleww_6_OUT1, 2);
+    /* Block: zero (ConstantBlock) */
+    SET(zero_OUT1, 0);
     /* Block: Clock.const1 (ConstantBlock) */
-    state->signals[9][state->current_idx] = 0.1;
+    SET(Clock_const1_OUT1, 0.1);
+    /* Block: Clock.const2 (ConstantBlock) */
+    SET(Clock_const2_OUT1, 0);
     /* Block: BackwardsEuler.delay_input (DelayBlock) */
     if (state->iteration == 0) {
-        state->signals[15][state->current_idx] = state->signals[14][state->current_idx];
+        SET(BackwardsEuler_delay_input_OUT1, GET(BackwardsEuler_zero_OUT1));
     } else {
-        state->signals[15][state->current_idx] = state->signals[7][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
-    }
-    /* Block: Clock.delay (DelayBlock) */
-    if (state->iteration == 0) {
-        state->signals[12][state->current_idx] = state->signals[11][state->current_idx];
-    } else {
-        state->signals[12][state->current_idx] = state->signals[10][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
+        SET(BackwardsEuler_delay_input_OUT1, GET_PREV(g_z7u9qRjq9IIa_rlDleww_28_OUT1));
     }
     /* Block: BackwardsEuler.delay_sum (DelayBlock) */
     if (state->iteration == 0) {
-        state->signals[17][state->current_idx] = state->signals[0][state->current_idx];
+        SET(BackwardsEuler_delay_sum_OUT1, GET(zero_OUT1));
     } else {
-        state->signals[17][state->current_idx] = state->signals[18][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
+        SET(BackwardsEuler_delay_sum_OUT1, GET_PREV(BackwardsEuler_sum_OUT1));
+    }
+    /* Block: Clock.delay (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(Clock_delay_OUT1, GET(Clock_const2_OUT1));
+    } else {
+        SET(Clock_delay_OUT1, GET_PREV(Clock_adder_OUT1));
     }
     /* Block: BackwardsEuler.prod (ProductBlock) */
-    state->signals[16][state->current_idx] =state->signals[13][state->current_idx] * state->signals[15][state->current_idx];
-    /* Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock) */
-    state->signals[5][state->current_idx] =state->signals[12][state->current_idx] + state->signals[2][state->current_idx];
+    SET(BackwardsEuler_prod_OUT1,GET(BackwardsEuler_delta_t_OUT1) * GET(BackwardsEuler_delay_input_OUT1));
     /* Block: Clock.adder (AdderBlock) */
-    state->signals[10][state->current_idx] =state->signals[9][state->current_idx] + state->signals[12][state->current_idx];
+    SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
     /* Block: g.z7u9qRjq9IIa_rlDleww-33 (AdderBlock) */
-    state->signals[8][state->current_idx] =state->signals[1][state->current_idx] + state->signals[12][state->current_idx];
+    SET(g_z7u9qRjq9IIa_rlDleww_33_OUT1,GET(g_z7u9qRjq9IIa_rlDleww_6_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock) */
+    SET(g_z7u9qRjq9IIa_rlDleww_18_OUT1,GET(Clock_delay_OUT1) + GET(g_z7u9qRjq9IIa_rlDleww_8_OUT1));
     /* Block: BackwardsEuler.sum (AdderBlock) */
-    state->signals[18][state->current_idx] =state->signals[17][state->current_idx] + state->signals[16][state->current_idx];
+    SET(BackwardsEuler_sum_OUT1,GET(BackwardsEuler_delay_sum_OUT1) + GET(BackwardsEuler_prod_OUT1));
     /* Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock) */
-    state->signals[3][state->current_idx] = pow(state->signals[5][state->current_idx], state->signals[6][state->current_idx]) ;
+    SET(g_z7u9qRjq9IIa_rlDleww_10_OUT1, pow(GET(g_z7u9qRjq9IIa_rlDleww_18_OUT1), GET(g_z7u9qRjq9IIa_rlDleww_25_OUT1)) );
     /* Block: g.z7u9qRjq9IIa_rlDleww-14 (InverterBlock) */
-    if (fabs(state->signals[3][state->current_idx]) < 1e-30) {
+    if (fabs(GET(g_z7u9qRjq9IIa_rlDleww_10_OUT1)) < 1e-30) {
     fprintf(stderr, "Error: Division by zero in InverterBlock ID g.z7u9qRjq9IIa_rlDleww-14\n");
     exit(1);
 }
-state->signals[4][state->current_idx] = 1/state->signals[3][state->current_idx];
+SET(g_z7u9qRjq9IIa_rlDleww_14_OUT1, 1/GET(g_z7u9qRjq9IIa_rlDleww_10_OUT1));
     /* Block: g.z7u9qRjq9IIa_rlDleww-28 (ProductBlock) */
-    state->signals[7][state->current_idx] =state->signals[8][state->current_idx] * state->signals[4][state->current_idx];
+    SET(g_z7u9qRjq9IIa_rlDleww_28_OUT1,GET(g_z7u9qRjq9IIa_rlDleww_33_OUT1) * GET(g_z7u9qRjq9IIa_rlDleww_14_OUT1));
 
     /* Update iteration */
     state->iteration++;
@@ -99,53 +126,53 @@ state->signals[4][state->current_idx] = 1/state->signals[3][state->current_idx];
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
     /* Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock) */
-    state->signals[6][state->current_idx] = 2;
-    /* Block: Clock.delay (DelayBlock) */
-    if (state->iteration == 0) {
-        state->signals[12][state->current_idx] = state->signals[11][state->current_idx];
-    } else {
-        state->signals[12][state->current_idx] = state->signals[10][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
-    }
-    /* Block: BackwardsEuler.delay_input (DelayBlock) */
-    if (state->iteration == 0) {
-        state->signals[15][state->current_idx] = state->signals[14][state->current_idx];
-    } else {
-        state->signals[15][state->current_idx] = state->signals[7][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
-    }
+    SET(g_z7u9qRjq9IIa_rlDleww_25_OUT1, 2);
+    /* Block: BackwardsEuler.delta_t (ConstantBlock) */
+    SET(BackwardsEuler_delta_t_OUT1, 0.1);
     /* Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock) */
-    state->signals[2][state->current_idx] = 3;
-    /* Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock) */
-    state->signals[1][state->current_idx] = 2;
-    /* Block: Clock.const1 (ConstantBlock) */
-    state->signals[9][state->current_idx] = 0.1;
+    SET(g_z7u9qRjq9IIa_rlDleww_8_OUT1, 3);
     /* Block: BackwardsEuler.delay_sum (DelayBlock) */
     if (state->iteration == 0) {
-        state->signals[17][state->current_idx] = state->signals[0][state->current_idx];
+        SET(BackwardsEuler_delay_sum_OUT1, GET(zero_OUT1));
     } else {
-        state->signals[17][state->current_idx] = state->signals[18][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
+        SET(BackwardsEuler_delay_sum_OUT1, GET_PREV(BackwardsEuler_sum_OUT1));
     }
-    /* Block: BackwardsEuler.delta_t (ConstantBlock) */
-    state->signals[13][state->current_idx] = 0.1;
-    /* Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock) */
-    state->signals[5][state->current_idx] =state->signals[12][state->current_idx] + state->signals[2][state->current_idx];
-    /* Block: g.z7u9qRjq9IIa_rlDleww-33 (AdderBlock) */
-    state->signals[8][state->current_idx] =state->signals[1][state->current_idx] + state->signals[12][state->current_idx];
-    /* Block: Clock.adder (AdderBlock) */
-    state->signals[10][state->current_idx] =state->signals[9][state->current_idx] + state->signals[12][state->current_idx];
+    /* Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock) */
+    SET(g_z7u9qRjq9IIa_rlDleww_6_OUT1, 2);
+    /* Block: BackwardsEuler.delay_input (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(BackwardsEuler_delay_input_OUT1, GET(BackwardsEuler_zero_OUT1));
+    } else {
+        SET(BackwardsEuler_delay_input_OUT1, GET_PREV(g_z7u9qRjq9IIa_rlDleww_28_OUT1));
+    }
+    /* Block: Clock.delay (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(Clock_delay_OUT1, GET(Clock_const2_OUT1));
+    } else {
+        SET(Clock_delay_OUT1, GET_PREV(Clock_adder_OUT1));
+    }
+    /* Block: Clock.const1 (ConstantBlock) */
+    SET(Clock_const1_OUT1, 0.1);
     /* Block: BackwardsEuler.prod (ProductBlock) */
-    state->signals[16][state->current_idx] =state->signals[13][state->current_idx] * state->signals[15][state->current_idx];
-    /* Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock) */
-    state->signals[3][state->current_idx] = pow(state->signals[5][state->current_idx], state->signals[6][state->current_idx]) ;
+    SET(BackwardsEuler_prod_OUT1,GET(BackwardsEuler_delta_t_OUT1) * GET(BackwardsEuler_delay_input_OUT1));
+    /* Block: g.z7u9qRjq9IIa_rlDleww-33 (AdderBlock) */
+    SET(g_z7u9qRjq9IIa_rlDleww_33_OUT1,GET(g_z7u9qRjq9IIa_rlDleww_6_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock) */
+    SET(g_z7u9qRjq9IIa_rlDleww_18_OUT1,GET(Clock_delay_OUT1) + GET(g_z7u9qRjq9IIa_rlDleww_8_OUT1));
+    /* Block: Clock.adder (AdderBlock) */
+    SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
     /* Block: BackwardsEuler.sum (AdderBlock) */
-    state->signals[18][state->current_idx] =state->signals[17][state->current_idx] + state->signals[16][state->current_idx];
+    SET(BackwardsEuler_sum_OUT1,GET(BackwardsEuler_delay_sum_OUT1) + GET(BackwardsEuler_prod_OUT1));
+    /* Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock) */
+    SET(g_z7u9qRjq9IIa_rlDleww_10_OUT1, pow(GET(g_z7u9qRjq9IIa_rlDleww_18_OUT1), GET(g_z7u9qRjq9IIa_rlDleww_25_OUT1)) );
     /* Block: g.z7u9qRjq9IIa_rlDleww-14 (InverterBlock) */
-    if (fabs(state->signals[3][state->current_idx]) < 1e-30) {
+    if (fabs(GET(g_z7u9qRjq9IIa_rlDleww_10_OUT1)) < 1e-30) {
     fprintf(stderr, "Error: Division by zero in InverterBlock ID g.z7u9qRjq9IIa_rlDleww-14\n");
     exit(1);
 }
-state->signals[4][state->current_idx] = 1/state->signals[3][state->current_idx];
+SET(g_z7u9qRjq9IIa_rlDleww_14_OUT1, 1/GET(g_z7u9qRjq9IIa_rlDleww_10_OUT1));
     /* Block: g.z7u9qRjq9IIa_rlDleww-28 (ProductBlock) */
-    state->signals[7][state->current_idx] =state->signals[8][state->current_idx] * state->signals[4][state->current_idx];
+    SET(g_z7u9qRjq9IIa_rlDleww_28_OUT1,GET(g_z7u9qRjq9IIa_rlDleww_33_OUT1) * GET(g_z7u9qRjq9IIa_rlDleww_14_OUT1));
 
     /* Update iteration */
     state->iteration++;

@@ -16,6 +16,17 @@
 #define MAX_ITERATIONS 1000
 #define HISTORY_SIZE 2
 #define NUM_SIGNALS 3
+
+/* Signal Name Macros */
+#define adder_OUT1 1
+#define const1_OUT1 0
+#define const2_OUT1 2
+
+/* Signal Access Macros */
+#define GET(sig) (state->signals[sig][state->current_idx])
+#define GET_PREV(sig) (state->signals[sig][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE])
+#define SET(sig, val) (state->signals[sig][state->current_idx] = (val))
+
 /* CBD State Structure */
 typedef struct {
     double signals[NUM_SIGNALS][HISTORY_SIZE];  /* Signal values with history */
@@ -37,12 +48,12 @@ void cbd_init(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step_0(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: const2 (ConstantBlock) */
-    state->signals[2][state->current_idx] = 5;
     /* Block: const1 (ConstantBlock) */
-    state->signals[0][state->current_idx] = 3.7;
+    SET(const1_OUT1, 3.7);
+    /* Block: const2 (ConstantBlock) */
+    SET(const2_OUT1, 5);
     /* Block: adder (AdderBlock) */
-    state->signals[1][state->current_idx] =state->signals[0][state->current_idx] + state->signals[2][state->current_idx];
+    SET(adder_OUT1,GET(const1_OUT1) + GET(const2_OUT1));
 
     /* Update iteration */
     state->iteration++;
@@ -50,12 +61,12 @@ void cbd_step_0(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: const2 (ConstantBlock) */
-    state->signals[2][state->current_idx] = 5;
     /* Block: const1 (ConstantBlock) */
-    state->signals[0][state->current_idx] = 3.7;
+    SET(const1_OUT1, 3.7);
+    /* Block: const2 (ConstantBlock) */
+    SET(const2_OUT1, 5);
     /* Block: adder (AdderBlock) */
-    state->signals[1][state->current_idx] =state->signals[0][state->current_idx] + state->signals[2][state->current_idx];
+    SET(adder_OUT1,GET(const1_OUT1) + GET(const2_OUT1));
 
     /* Update iteration */
     state->iteration++;

@@ -5,6 +5,36 @@
 $\text{for } i = 0$
 \[
 \begin{array}{rcl}
+% Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(i) = 2
+\]
+% Block: Clock.const2 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_Clock\_const2\_OUT1(i) = 0
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(i) = 3
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(i) = 2
+\]
+% Block: zero (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_zero\_OUT1(i) = 0
+\]
+% Block: Clock.const1 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
+\]
 % Block: ForwardsEuler.delta_t (ConstantBlock)
 % Constant (discrete time)
 \[
@@ -14,45 +44,6 @@ ForwardExperiment\_ForwardsEuler\_delta\_t\_OUT1(i) = 0.1
 % Constant (discrete time)
 \[
 ForwardExperiment\_ForwardsEuler\_zero\_OUT1(i) = 0
-\]
-% Block: Clock.const2 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_Clock\_const2\_OUT1(i) = 0
-\]
-% Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(i) = 2
-\]
-% Block: Clock.const1 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
-\]
-% Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(i) = 3
-\]
-% Block: zero (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_zero\_OUT1(i) = 0
-\]
-% Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(i) = 2
-\]
-% Block: ForwardsEuler.zero_one_flipflop (DelayBlock)
-% Delay (discrete time; one-sample z^{-1})
-\[
-ForwardExperiment\_ForwardsEuler\_zero\_one\_flipflop\_OUT1(i) =
-\begin{cases}
-ForwardExperiment\_ForwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
-ForwardExperiment\_ForwardsEuler\_one\_OUT1(i - 1), & i > 0
-\end{cases}
 \]
 % Block: Clock.delay (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
@@ -70,6 +61,15 @@ ForwardExperiment\_ForwardsEuler\_delay\_value\_OUT1(i) =
 \begin{cases}
 ForwardExperiment\_zero\_OUT1(0), & i = 0,\\[4pt]
 ForwardExperiment\_ForwardsEuler\_sum\_OUT1(i - 1), & i > 0
+\end{cases}
+\]
+% Block: ForwardsEuler.zero_one_flipflop (DelayBlock)
+% Delay (discrete time; one-sample z^{-1})
+\[
+ForwardExperiment\_ForwardsEuler\_zero\_one\_flipflop\_OUT1(i) =
+\begin{cases}
+ForwardExperiment\_ForwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
+ForwardExperiment\_ForwardsEuler\_one\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
 % Block: g.z7u9qRjq9IIa_rlDleww-18 (AdderBlock)
@@ -118,6 +118,16 @@ ForwardExperiment\_ForwardsEuler\_sum\_OUT1(i) =ForwardExperiment\_ForwardsEuler
 $\text{for } i > 0$
 \[
 \begin{array}{rcl}
+% Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(i) = 2
+\]
+% Block: Clock.const1 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
+\]
 % Block: ForwardsEuler.delay_value (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -126,21 +136,6 @@ ForwardExperiment\_ForwardsEuler\_delay\_value\_OUT1(i) =
 ForwardExperiment\_zero\_OUT1(0), & i = 0,\\[4pt]
 ForwardExperiment\_ForwardsEuler\_sum\_OUT1(i - 1), & i > 0
 \end{cases}
-\]
-% Block: Clock.const1 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
-\]
-% Block: ForwardsEuler.delta_t (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_ForwardsEuler\_delta\_t\_OUT1(i) = 0.1
-\]
-% Block: ForwardsEuler.one (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_ForwardsEuler\_one\_OUT1(i) = 1
 \]
 % Block: Clock.delay (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
@@ -151,29 +146,25 @@ ForwardExperiment\_Clock\_const2\_OUT1(0), & i = 0,\\[4pt]
 ForwardExperiment\_Clock\_adder\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
-% Block: g.z7u9qRjq9IIa_rlDleww-6 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_6\_OUT1(i) = 2
-\]
-% Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(i) = 2
-\]
 % Block: g.z7u9qRjq9IIa_rlDleww-8 (ConstantBlock)
 % Constant (discrete time)
 \[
 ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(i) = 3
 \]
-% Block: ForwardsEuler.zero_one_flipflop (DelayBlock)
-% Delay (discrete time; one-sample z^{-1})
+% Block: ForwardsEuler.one (ConstantBlock)
+% Constant (discrete time)
 \[
-ForwardExperiment\_ForwardsEuler\_zero\_one\_flipflop\_OUT1(i) =
-\begin{cases}
-ForwardExperiment\_ForwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
-ForwardExperiment\_ForwardsEuler\_one\_OUT1(i - 1), & i > 0
-\end{cases}
+ForwardExperiment\_ForwardsEuler\_one\_OUT1(i) = 1
+\]
+% Block: ForwardsEuler.delta_t (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_ForwardsEuler\_delta\_t\_OUT1(i) = 0.1
+\]
+% Block: g.z7u9qRjq9IIa_rlDleww-25 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_25\_OUT1(i) = 2
 \]
 % Block: Clock.adder (AdderBlock)
 % Adder (discrete time)
@@ -187,6 +178,15 @@ ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_33\_OUT1(i) =ForwardExperiment\_g\_
 % Adder (discrete time)
 \[
 ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_18\_OUT1(i) =ForwardExperiment\_Clock\_delay\_OUT1(i) + ForwardExperiment\_g\_z7u9qRjq9IIa\_rlDleww\_8\_OUT1(i)\]
+% Block: ForwardsEuler.zero_one_flipflop (DelayBlock)
+% Delay (discrete time; one-sample z^{-1})
+\[
+ForwardExperiment\_ForwardsEuler\_zero\_one\_flipflop\_OUT1(i) =
+\begin{cases}
+ForwardExperiment\_ForwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
+ForwardExperiment\_ForwardsEuler\_one\_OUT1(i - 1), & i > 0
+\end{cases}
+\]
 % Block: g.z7u9qRjq9IIa_rlDleww-10 (PowerBlock)
 % Power (discrete time)
 \[
