@@ -257,3 +257,15 @@ After folding:
 ## Task 3: Initialization vs. Iteration Code Separation (5%)
 
 This was already addressed in Part 1.
+
+## Task 4: Performance Benchmarking (5%)
+
+`task4_benchmark.py` benchmarks the C simulation and the python simulation by running each test 10 times and averaging the runtime.
+
+It is very time draining to run the simulation for delta t = 0.001 with python 10 times, so we left it out. Also because one can still see that reducing delta t increases the speedup factor seemingly exponentially. Therefore, using C instead of python is absolutely worthwhile in terms of performance, especially if the step size is small.
+![benchmark](./benchmark_results/benchmark_full.png)
+
+|  C (secs) | Python (secs) |   delta t | speedup factor (python_runtime/c_runtime) |
+|----------:|--------------:|----------:|------------------------------------------:|
+| 0.0029305 |      0.108054 |      0.1  |                                   36.8722 |
+| 0.0230206 |       2.86285 |      0.01 |                                    124.36 |
