@@ -195,6 +195,53 @@ We implemented a `LatexTranspiler` and created three templates: `CT-CBD`, `DT-CB
 
 # Part 4: Additional Tasks
 
+## Task 1: Signal Name Macros (5%)
+We implemented macros for the signal names by expanding `C.py` and changing the C templates accordingly. 
+
+Example of a single function before macros:
+```
+void cbd_step_0(CBDState* state) {
+    /* Compute blocks in dependency order */
+    /* Block: const2 (ConstantBlock) */
+    state->signals[2][state->current_idx] = 0;
+    /* Block: const1 (ConstantBlock) */
+    state->signals[0][state->current_idx] = 1;
+    /* Block: delay (DelayBlock) */
+    if (state->iteration == 0) {
+        state->signals[3][state->current_idx] = state->signals[2][state->current_idx];
+    } else {
+        state->signals[3][state->current_idx] = state->signals[1][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE];
+    }
+    /* Block: adder (AdderBlock) */
+    state->signals[1][state->current_idx] =state->signals[0][state->current_idx] + state->signals[3][state->current_idx];
+
+    /* Update iteration */
+    state->iteration++;
+}
+```
+
+After macros:
+```
+void cbd_step_0(CBDState* state) {
+    /* Compute blocks in dependency order */
+    /* Block: const1 (ConstantBlock) */
+    SET(const1_OUT1, 1);
+    /* Block: const2 (ConstantBlock) */
+    SET(const2_OUT1, 0);
+    /* Block: delay (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(delay_OUT1, GET(const2_OUT1));
+    } else {
+        SET(delay_OUT1, GET_PREV(adder_OUT1));
+    }
+    /* Block: adder (AdderBlock) */
+    SET(adder_OUT1,GET(const1_OUT1) + GET(delay_OUT1));
+
+    /* Update iteration */
+    state->iteration++;
+}
+```
+
 ## Task 2: Constant Folding Optimization
 
 We implemented a constant folder class that optimizes CBDs by folding constants before code generation. Instead of folding during transpilation, the folder takes a CBD as input and folds it in place.
