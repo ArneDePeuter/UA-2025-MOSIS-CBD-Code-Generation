@@ -62,7 +62,7 @@ class CTranspiler(Transpiler):
         ctx = super().template_ctx()
         signal_names = sorted(self.signal_map.keys())
         signal_macros = sorted(self.signal_map_macro.keys())
-        header_line = "iteration," + ",".join(signal_names)
+        header_line = "iteration," + ",".join(signal_names)+",benchmark_clock"
         signal_indices = [self.signal_map[name] for name in signal_names]
         signal_macro_indices = [self.signal_map_macro[name] for name in signal_macros]
         num_signals = len(self.signal_map)

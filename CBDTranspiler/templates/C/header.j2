@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <time.h>
 
 /* Configuration */
 #define MAX_ITERATIONS 1000
@@ -24,6 +25,7 @@
 
 /* Signal Access Macros */
 #define GET(sig) (state->signals[sig][state->current_idx])
+#define GET_NOPTR(sig) (state.signals[sig][state.current_idx])
 #define GET_PREV(sig) (state->signals[sig][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE])
 #define SET(sig, val) (state->signals[sig][state->current_idx] = (val))
 

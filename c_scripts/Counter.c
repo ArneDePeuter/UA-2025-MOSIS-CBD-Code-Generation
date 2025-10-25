@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <time.h>
 
 /* Configuration */
 #define MAX_ITERATIONS 1000
@@ -25,6 +26,7 @@
 
 /* Signal Access Macros */
 #define GET(sig) (state->signals[sig][state->current_idx])
+#define GET_NOPTR(sig) (state.signals[sig][state.current_idx])
 #define GET_PREV(sig) (state->signals[sig][(state->current_idx + HISTORY_SIZE - 1) % HISTORY_SIZE])
 #define SET(sig, val) (state->signals[sig][state->current_idx] = (val))
 
@@ -68,14 +70,14 @@ void cbd_step_0(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: const1 (ConstantBlock) */
-    SET(const1_OUT1, 1);
     /* Block: delay (DelayBlock) */
     if (state->iteration == 0) {
         SET(delay_OUT1, GET(const2_OUT1));
     } else {
         SET(delay_OUT1, GET_PREV(adder_OUT1));
     }
+    /* Block: const1 (ConstantBlock) */
+    SET(const1_OUT1, 1);
     /* Block: adder (AdderBlock) */
     SET(adder_OUT1,GET(const1_OUT1) + GET(delay_OUT1));
 
@@ -104,7 +106,14 @@ int main(int argc, char* argv[]) {
     cbd_init(&state);
 
     /* Write CSV header */
-    fprintf(trace_file, "iteration,adder_OUT1,const1_OUT1,const2_OUT1,delay_OUT1\n");
+    fprintf(trace_file, "iteration,adder_OUT1,const1_OUT1,const2_OUT1,delay_OUT1,benchmark_clock\n");
+
+    /* Benchmarking variables */
+    clock_t start_t, end_t;
+    double total_t;
+
+    /* Start clock */
+    start_t = clock();
 
     /* Simulation loop */
     for (int iter = 0; iter < num_iterations; iter++) {
@@ -117,10 +126,12 @@ int main(int argc, char* argv[]) {
 
         /* Write trace data */
         fprintf(trace_file, "%d", state.iteration);
-        fprintf(trace_file, ",%f", state.signals[1][state.current_idx]);
-        fprintf(trace_file, ",%f", state.signals[0][state.current_idx]);
-        fprintf(trace_file, ",%f", state.signals[2][state.current_idx]);
-        fprintf(trace_file, ",%f", state.signals[3][state.current_idx]);
+        fprintf(trace_file, ",%f", GET_NOPTR(adder_OUT1));
+        fprintf(trace_file, ",%f", GET_NOPTR(const1_OUT1));
+        fprintf(trace_file, ",%f", GET_NOPTR(const2_OUT1));
+        fprintf(trace_file, ",%f", GET_NOPTR(delay_OUT1));
+        total_t = (double)(clock() - start_t) / CLOCKS_PER_SEC;
+        fprintf(trace_file, ",%f", total_t);
         fprintf(trace_file, "\n");
 
         /* Advance ring buffer */

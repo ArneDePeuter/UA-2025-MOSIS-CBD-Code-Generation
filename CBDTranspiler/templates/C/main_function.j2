@@ -22,6 +22,13 @@ int main(int argc, char* argv[]) {
     /* Write CSV header */
     fprintf(trace_file, "{{ header_line }}\n");
 
+    /* Benchmarking variables */
+    clock_t start_t, end_t;
+    double total_t;
+
+    /* Start clock */
+    start_t = clock();
+
     /* Simulation loop */
     for (int iter = 0; iter < num_iterations; iter++) {
         /* Execute one step */
@@ -33,9 +40,11 @@ int main(int argc, char* argv[]) {
 
         /* Write trace data */
         fprintf(trace_file, "%d", state.iteration);
-        {% for idx in signal_indices %}
-        fprintf(trace_file, ",%f", state.signals[{{ idx }}][state.current_idx]);
+        {% for macro in signal_macros %}
+        fprintf(trace_file, ",%f", GET_NOPTR({{ macro }}));
         {% endfor %}
+        total_t = (double)(clock() - start_t) / CLOCKS_PER_SEC;
+        fprintf(trace_file, ",%f", total_t);
         fprintf(trace_file, "\n");
 
         /* Advance ring buffer */
