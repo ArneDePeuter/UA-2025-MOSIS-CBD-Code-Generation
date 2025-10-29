@@ -3,7 +3,9 @@ import re
 from enum import Enum
 
 from .transpiler import Transpiler
-
+from CBDS.backwards_euler import BackwardsEuler
+from CBDS.forwards_euler import ForwardsEuler
+from CBDS.clock import Clock
 
 class CBDType(Enum):
     CT = "CT"
@@ -13,9 +15,11 @@ class CBDType(Enum):
 
 class LatexTranspiler(Transpiler):
     def __init__(self, cbd: CBD, cbd_type: CBDType = CBDType.CT):
+        ignore = None
         if cbd_type == CBDType.CT:
             from CBDTranspiler.templates.Latex import CT_CBD
             target = CT_CBD
+            ignore = [BackwardsEuler.__name__, ForwardsEuler.__name__, Clock.__name__]
         elif cbd_type == CBDType.DT:
             from CBDTranspiler.templates.Latex import DT_CBD
             target = DT_CBD
@@ -25,7 +29,8 @@ class LatexTranspiler(Transpiler):
 
         super().__init__(
             cbd=cbd,
-            target=target.__path__[0]
+            target=target.__path__[0],
+            ignore=ignore
         )
 
     @staticmethod
@@ -50,7 +55,7 @@ class LatexTranspiler(Transpiler):
         port: Port = block.getInputPortByName(input_port_name)
         incoming = port.getIncoming()
         if incoming is None:
-            return "0"
+            return "x"
         src_block = incoming.source.block
         src_port = incoming.source.name
         return self.get_name(src_block, src_port)

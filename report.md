@@ -191,6 +191,8 @@ This also indicates that the C simulator produces slightly more precise results.
 
 We implemented a `LatexTranspiler` and created three templates: `CT-CBD`, `DT-CBD`, and `DT-CBD-SORTED`. All requested `.tex` files were generated and can be found in the `latex_files` directory.
 
+For CT-CBD we had to do some slight adjustments. Because Delayblocks dont exist in continuous time. So indeed the Integrator block was additionally defined in this case.
+
 ---
 
 # Part 4: Additional Tasks
@@ -262,10 +264,10 @@ This was already addressed in Part 1.
 
 `task4_benchmark.py` benchmarks the C simulation and the python simulation by running each test 10 times and averaging the runtime.
 
-It is very time draining to run the simulation for delta t = 0.001 with python 10 times, so we left it out. Also because one can still see that reducing delta t increases the speedup factor seemingly exponentially. Therefore, using C instead of python is absolutely worthwhile in terms of performance, especially if the step size is small.
 ![benchmark](./benchmark_results/benchmark_full.png)
 
-|  C (secs) | Python (secs) |   delta t | speedup factor (python_runtime/c_runtime) |
-|----------:|--------------:|----------:|------------------------------------------:|
-| 0.0029305 |      0.108054 |      0.1  |                                   36.8722 |
-| 0.0230206 |       2.86285 |      0.01 |                                    124.36 |
+|         C |    Python |   delta t |   speedup |
+|----------:|----------:|----------:|----------:|
+| 0.0029203 |  0.143276 |     0.1   |   49.062  |
+| 0.0281269 |  2.37646  |     0.01  |   84.4907 |
+| 0.307214  | 68.0356   |     0.001 |  221.46   |

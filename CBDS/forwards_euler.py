@@ -18,7 +18,7 @@ class ForwardsEuler(CBD):
         self.addBlock(DelayBlock("zero_one_flipflop"))
         self.addBlock(ConstantBlock("zero", value=(0)))
         self.addBlock(ConstantBlock("one", value=(1)))
-        self.addBlock(ProductBlock("oKnOVIbmtpoETuER0DH0-12", numberOfInputs=(2)))
+        self.addBlock(ProductBlock("product_2", numberOfInputs=(2)))
 
         # Create the Connections
         self.addConnection("IN1", "product", input_port_name='IN2')
@@ -29,8 +29,8 @@ class ForwardsEuler(CBD):
         self.addConnection("sum", "delay_value", output_port_name='OUT1', input_port_name='IN1')
         self.addConnection("zero", "zero_one_flipflop", output_port_name='OUT1', input_port_name='IC')
         self.addConnection("one", "zero_one_flipflop", output_port_name='OUT1', input_port_name='IN1')
-        self.addConnection("zero_one_flipflop", "oKnOVIbmtpoETuER0DH0-12", output_port_name='OUT1', input_port_name='IN1')
-        self.addConnection("product", "oKnOVIbmtpoETuER0DH0-12", output_port_name='OUT1', input_port_name='IN2')
-        self.addConnection("oKnOVIbmtpoETuER0DH0-12", "sum", output_port_name='OUT1', input_port_name='IN1')
+        self.addConnection("zero_one_flipflop", "product_2", output_port_name='OUT1', input_port_name='IN1')
+        self.addConnection("product", "product_2", output_port_name='OUT1', input_port_name='IN2')
+        self.addConnection("product_2", "sum", output_port_name='OUT1', input_port_name='IN1')
 
 

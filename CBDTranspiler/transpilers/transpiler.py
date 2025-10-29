@@ -1,8 +1,7 @@
-from pyCBD.Core import CBD, BaseBlock, Port
-from pyCBD.lib.std import *
+from pyCBD.Core import CBD, BaseBlock
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateNotFound
 from pathlib import Path
-from typing import Union, Tuple
+from typing import Union, Any
 
 from CBDTranspiler.graph import Graph, GraphBuilder
 
@@ -15,13 +14,22 @@ class Transpiler:
         max_history: Maximum history size needed (default 2 for DelayBlock)
     """
     
-    def __init__(self, cbd: CBD, target: Union[str, Path], max_history: int = 2):
-        self.cbd = cbd.flattened()
-        self.max_history = max_history
+    def __init__(self, cbd: CBD, target: Union[str, Path], max_history: int = 2, ignore: Any = None):
+        skip_graphs = False
 
-        self.graph_builder = GraphBuilder(self.cbd)
-        self.graphs = [self.graph_builder.build(i) for i in range(2)]
-        self.schedules = [graph.topological_sort() for graph in self.graphs]
+        if ignore is None:
+            self.cbd = cbd.flattened(ignore)
+        elif cbd.getBlockName() not in ignore:
+            self.cbd = cbd.flattened(ignore)
+        else:
+            class DummyCBD(CBD):
+                def __init__(dummy_self):
+                    super().__init__("DummyCBD")
+                    dummy_self.addBlock(cbd)
+            skip_graphs = True
+            self.cbd = DummyCBD()
+
+        self.max_history = max_history
 
         self._env = Environment(
             loader=FileSystemLoader(str(target)),
@@ -30,13 +38,22 @@ class Transpiler:
             lstrip_blocks=True,
         )
 
+        if skip_graphs:
+            self.graphs = None
+            self.schedules = None
+            return
+
+        self.graph_builder = GraphBuilder(self.cbd)
+        self.graphs = [self.graph_builder.build(i) for i in range(2)]
+        self.schedules = [graph.topological_sort() for graph in self.graphs]
+
     def template_ctx(self) -> dict:
         render_block = self._generate_block_computation
         model_name = self.cbd.getBlockName()
         history_size = self.max_history
 
         return {
-            "blocks": [block for block in self.cbd.getBlocks() if not isinstance(block, CBD) and isinstance(block, BaseBlock)],
+            "blocks": [block for block in self.cbd.getBlocks()],
             "schedules": self.schedules,
             "render_block": render_block,
             "model_name": model_name,

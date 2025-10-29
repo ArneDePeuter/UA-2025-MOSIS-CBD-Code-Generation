@@ -2,54 +2,9 @@
 \usepackage{amsmath}
 \begin{document}
 
-% Block: delta_t (ConstantBlock)
-% Constant (continuous time)
+% Block: ForwardsEuler (ForwardsEuler)
 \[
-ForwardsEuler\_delta\_t\_OUT1(t) = 0.1
+      \frac{d x }{dt} = f(t, x)
 \]
-% Block: product (ProductBlock)
-% Product (continuous time)
-\[
-ForwardsEuler\_product\_OUT1(t) =ForwardsEuler\_delta\_t\_OUT1(t) \cdot ForwardsEuler\_IN1(t)\]
-% Block: delay_value (DelayBlock)
-% Delay (continuous time)
-% τ is per-block: tau_delay_value
-\[
-ForwardsEuler\_delay\_value\_OUT1(t) =
-\begin{cases}
-ForwardsEuler\_IC, & t = 0,\\[4pt]
-ForwardsEuler\_sum\_OUT1(t - 1), & t > 0
-\end{cases}
-\qquad (ForwardsEuler\_delay\_value\_tau > 0)
-\]
-% Block: sum (AdderBlock)
-% Adder (continuous time)
-\[
-ForwardsEuler\_sum\_OUT1(t) =ForwardsEuler\_oKnOVIbmtpoETuER0DH0\_12\_OUT1(t) + ForwardsEuler\_delay\_value\_OUT1(t)\]
-% Block: zero_one_flipflop (DelayBlock)
-% Delay (continuous time)
-% τ is per-block: tau_zero_one_flipflop
-\[
-ForwardsEuler\_zero\_one\_flipflop\_OUT1(t) =
-\begin{cases}
-ForwardsEuler\_zero\_OUT1, & t = 0,\\[4pt]
-ForwardsEuler\_one\_OUT1(t - 1), & t > 0
-\end{cases}
-\qquad (ForwardsEuler\_zero\_one\_flipflop\_tau > 0)
-\]
-% Block: zero (ConstantBlock)
-% Constant (continuous time)
-\[
-ForwardsEuler\_zero\_OUT1(t) = 0
-\]
-% Block: one (ConstantBlock)
-% Constant (continuous time)
-\[
-ForwardsEuler\_one\_OUT1(t) = 1
-\]
-% Block: oKnOVIbmtpoETuER0DH0-12 (ProductBlock)
-% Product (continuous time)
-\[
-ForwardsEuler\_oKnOVIbmtpoETuER0DH0\_12\_OUT1(t) =ForwardsEuler\_zero\_one\_flipflop\_OUT1(t) \cdot ForwardsEuler\_product\_OUT1(t)\]
 
 \end{document}
