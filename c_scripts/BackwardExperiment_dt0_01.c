@@ -66,22 +66,28 @@ void cbd_init(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step_0(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: Clock.const1 (ConstantBlock) */
-    SET(Clock_const1_OUT1, 0.01);
+    /* Block: g.const_2 (ConstantBlock) */
+    SET(g_const_2_OUT1, 2);
     /* Block: g.const_3 (ConstantBlock) */
     SET(g_const_3_OUT1, 3);
+    /* Block: g.const_2_2 (ConstantBlock) */
+    SET(g_const_2_2_OUT1, 2);
+    /* Block: BackwardsEuler.zero (ConstantBlock) */
+    SET(BackwardsEuler_zero_OUT1, 0);
+    /* Block: Clock.const1 (ConstantBlock) */
+    SET(Clock_const1_OUT1, 0.01);
+    /* Block: BackwardsEuler.delta_t (ConstantBlock) */
+    SET(BackwardsEuler_delta_t_OUT1, 0.01);
     /* Block: zero (ConstantBlock) */
     SET(zero_OUT1, 0);
     /* Block: Clock.const2 (ConstantBlock) */
     SET(Clock_const2_OUT1, 0);
-    /* Block: g.const_2_2 (ConstantBlock) */
-    SET(g_const_2_2_OUT1, 2);
-    /* Block: BackwardsEuler.delta_t (ConstantBlock) */
-    SET(BackwardsEuler_delta_t_OUT1, 0.01);
-    /* Block: BackwardsEuler.zero (ConstantBlock) */
-    SET(BackwardsEuler_zero_OUT1, 0);
-    /* Block: g.const_2 (ConstantBlock) */
-    SET(g_const_2_OUT1, 2);
+    /* Block: BackwardsEuler.delay_input (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(BackwardsEuler_delay_input_OUT1, GET(BackwardsEuler_zero_OUT1));
+    } else {
+        SET(BackwardsEuler_delay_input_OUT1, GET_PREV(g_product_OUT1));
+    }
     /* Block: BackwardsEuler.delay_sum (DelayBlock) */
     if (state->iteration == 0) {
         SET(BackwardsEuler_delay_sum_OUT1, GET(zero_OUT1));
@@ -94,24 +100,18 @@ void cbd_step_0(CBDState* state) {
     } else {
         SET(Clock_delay_OUT1, GET_PREV(Clock_adder_OUT1));
     }
-    /* Block: BackwardsEuler.delay_input (DelayBlock) */
-    if (state->iteration == 0) {
-        SET(BackwardsEuler_delay_input_OUT1, GET(BackwardsEuler_zero_OUT1));
-    } else {
-        SET(BackwardsEuler_delay_input_OUT1, GET_PREV(g_product_OUT1));
-    }
-    /* Block: Clock.adder (AdderBlock) */
-    SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
-    /* Block: g.adder_2 (AdderBlock) */
-    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
-    /* Block: g.adder (AdderBlock) */
-    SET(g_adder_OUT1,GET(Clock_delay_OUT1) + GET(g_const_3_OUT1));
     /* Block: BackwardsEuler.prod (ProductBlock) */
     SET(BackwardsEuler_prod_OUT1,GET(BackwardsEuler_delta_t_OUT1) * GET(BackwardsEuler_delay_input_OUT1));
-    /* Block: g.power (PowerBlock) */
-    SET(g_power_OUT1, pow(GET(g_adder_OUT1), GET(g_const_2_2_OUT1)) );
+    /* Block: g.adder_2 (AdderBlock) */
+    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: Clock.adder (AdderBlock) */
+    SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: g.adder (AdderBlock) */
+    SET(g_adder_OUT1,GET(Clock_delay_OUT1) + GET(g_const_3_OUT1));
     /* Block: BackwardsEuler.sum (AdderBlock) */
     SET(BackwardsEuler_sum_OUT1,GET(BackwardsEuler_delay_sum_OUT1) + GET(BackwardsEuler_prod_OUT1));
+    /* Block: g.power (PowerBlock) */
+    SET(g_power_OUT1, pow(GET(g_adder_OUT1), GET(g_const_2_2_OUT1)) );
     /* Block: g.inverter (InverterBlock) */
     if (fabs(GET(g_power_OUT1)) < 1e-30) {
     fprintf(stderr, "Error: Division by zero in InverterBlock ID g.inverter\n");
@@ -127,46 +127,46 @@ SET(g_inverter_OUT1, 1/GET(g_power_OUT1));
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: Clock.const1 (ConstantBlock) */
-    SET(Clock_const1_OUT1, 0.01);
-    /* Block: BackwardsEuler.delay_sum (DelayBlock) */
-    if (state->iteration == 0) {
-        SET(BackwardsEuler_delay_sum_OUT1, GET(zero_OUT1));
-    } else {
-        SET(BackwardsEuler_delay_sum_OUT1, GET_PREV(BackwardsEuler_sum_OUT1));
-    }
+    /* Block: g.const_2 (ConstantBlock) */
+    SET(g_const_2_OUT1, 2);
     /* Block: g.const_2_2 (ConstantBlock) */
     SET(g_const_2_2_OUT1, 2);
     /* Block: BackwardsEuler.delta_t (ConstantBlock) */
     SET(BackwardsEuler_delta_t_OUT1, 0.01);
-    /* Block: g.const_3 (ConstantBlock) */
-    SET(g_const_3_OUT1, 3);
-    /* Block: Clock.delay (DelayBlock) */
-    if (state->iteration == 0) {
-        SET(Clock_delay_OUT1, GET(Clock_const2_OUT1));
-    } else {
-        SET(Clock_delay_OUT1, GET_PREV(Clock_adder_OUT1));
-    }
-    /* Block: g.const_2 (ConstantBlock) */
-    SET(g_const_2_OUT1, 2);
     /* Block: BackwardsEuler.delay_input (DelayBlock) */
     if (state->iteration == 0) {
         SET(BackwardsEuler_delay_input_OUT1, GET(BackwardsEuler_zero_OUT1));
     } else {
         SET(BackwardsEuler_delay_input_OUT1, GET_PREV(g_product_OUT1));
     }
-    /* Block: g.adder (AdderBlock) */
-    SET(g_adder_OUT1,GET(Clock_delay_OUT1) + GET(g_const_3_OUT1));
-    /* Block: Clock.adder (AdderBlock) */
-    SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
-    /* Block: g.adder_2 (AdderBlock) */
-    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: Clock.delay (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(Clock_delay_OUT1, GET(Clock_const2_OUT1));
+    } else {
+        SET(Clock_delay_OUT1, GET_PREV(Clock_adder_OUT1));
+    }
+    /* Block: Clock.const1 (ConstantBlock) */
+    SET(Clock_const1_OUT1, 0.01);
+    /* Block: g.const_3 (ConstantBlock) */
+    SET(g_const_3_OUT1, 3);
+    /* Block: BackwardsEuler.delay_sum (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(BackwardsEuler_delay_sum_OUT1, GET(zero_OUT1));
+    } else {
+        SET(BackwardsEuler_delay_sum_OUT1, GET_PREV(BackwardsEuler_sum_OUT1));
+    }
     /* Block: BackwardsEuler.prod (ProductBlock) */
     SET(BackwardsEuler_prod_OUT1,GET(BackwardsEuler_delta_t_OUT1) * GET(BackwardsEuler_delay_input_OUT1));
-    /* Block: g.power (PowerBlock) */
-    SET(g_power_OUT1, pow(GET(g_adder_OUT1), GET(g_const_2_2_OUT1)) );
+    /* Block: g.adder_2 (AdderBlock) */
+    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: Clock.adder (AdderBlock) */
+    SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: g.adder (AdderBlock) */
+    SET(g_adder_OUT1,GET(Clock_delay_OUT1) + GET(g_const_3_OUT1));
     /* Block: BackwardsEuler.sum (AdderBlock) */
     SET(BackwardsEuler_sum_OUT1,GET(BackwardsEuler_delay_sum_OUT1) + GET(BackwardsEuler_prod_OUT1));
+    /* Block: g.power (PowerBlock) */
+    SET(g_power_OUT1, pow(GET(g_adder_OUT1), GET(g_const_2_2_OUT1)) );
     /* Block: g.inverter (InverterBlock) */
     if (fabs(GET(g_power_OUT1)) < 1e-30) {
     fprintf(stderr, "Error: Division by zero in InverterBlock ID g.inverter\n");

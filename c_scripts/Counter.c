@@ -51,10 +51,10 @@ void cbd_init(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step_0(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: const2 (ConstantBlock) */
-    SET(const2_OUT1, 0);
     /* Block: const1 (ConstantBlock) */
     SET(const1_OUT1, 1);
+    /* Block: const2 (ConstantBlock) */
+    SET(const2_OUT1, 0);
     /* Block: delay (DelayBlock) */
     if (state->iteration == 0) {
         SET(delay_OUT1, GET(const2_OUT1));
@@ -70,14 +70,14 @@ void cbd_step_0(CBDState* state) {
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
+    /* Block: const1 (ConstantBlock) */
+    SET(const1_OUT1, 1);
     /* Block: delay (DelayBlock) */
     if (state->iteration == 0) {
         SET(delay_OUT1, GET(const2_OUT1));
     } else {
         SET(delay_OUT1, GET_PREV(adder_OUT1));
     }
-    /* Block: const1 (ConstantBlock) */
-    SET(const1_OUT1, 1);
     /* Block: adder (AdderBlock) */
     SET(adder_OUT1,GET(const1_OUT1) + GET(delay_OUT1));
 

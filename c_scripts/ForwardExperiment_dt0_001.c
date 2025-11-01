@@ -74,16 +74,16 @@ void cbd_step_0(CBDState* state) {
     SET(Clock_const2_OUT1, 0);
     /* Block: zero (ConstantBlock) */
     SET(zero_OUT1, 0);
-    /* Block: ForwardsEuler.zero (ConstantBlock) */
-    SET(ForwardsEuler_zero_OUT1, 0);
-    /* Block: ForwardsEuler.delta_t (ConstantBlock) */
-    SET(ForwardsEuler_delta_t_OUT1, 0.001);
-    /* Block: Clock.const1 (ConstantBlock) */
-    SET(Clock_const1_OUT1, 0.001);
-    /* Block: g.const_2 (ConstantBlock) */
-    SET(g_const_2_OUT1, 2);
     /* Block: g.const_3 (ConstantBlock) */
     SET(g_const_3_OUT1, 3);
+    /* Block: ForwardsEuler.zero (ConstantBlock) */
+    SET(ForwardsEuler_zero_OUT1, 0);
+    /* Block: g.const_2 (ConstantBlock) */
+    SET(g_const_2_OUT1, 2);
+    /* Block: Clock.const1 (ConstantBlock) */
+    SET(Clock_const1_OUT1, 0.001);
+    /* Block: ForwardsEuler.delta_t (ConstantBlock) */
+    SET(ForwardsEuler_delta_t_OUT1, 0.001);
     /* Block: Clock.delay (DelayBlock) */
     if (state->iteration == 0) {
         SET(Clock_delay_OUT1, GET(Clock_const2_OUT1));
@@ -104,10 +104,10 @@ void cbd_step_0(CBDState* state) {
     }
     /* Block: g.adder (AdderBlock) */
     SET(g_adder_OUT1,GET(Clock_delay_OUT1) + GET(g_const_3_OUT1));
-    /* Block: g.adder_2 (AdderBlock) */
-    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
     /* Block: Clock.adder (AdderBlock) */
     SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
+    /* Block: g.adder_2 (AdderBlock) */
+    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
     /* Block: g.power (PowerBlock) */
     SET(g_power_OUT1, pow(GET(g_adder_OUT1), GET(g_const_2_2_OUT1)) );
     /* Block: g.inverter (InverterBlock) */
@@ -131,8 +131,16 @@ SET(g_inverter_OUT1, 1/GET(g_power_OUT1));
 /* Execute one simulation step */
 void cbd_step(CBDState* state) {
     /* Compute blocks in dependency order */
-    /* Block: Clock.const1 (ConstantBlock) */
-    SET(Clock_const1_OUT1, 0.001);
+    /* Block: g.const_2 (ConstantBlock) */
+    SET(g_const_2_OUT1, 2);
+    /* Block: g.const_2_2 (ConstantBlock) */
+    SET(g_const_2_2_OUT1, 2);
+    /* Block: Clock.delay (DelayBlock) */
+    if (state->iteration == 0) {
+        SET(Clock_delay_OUT1, GET(Clock_const2_OUT1));
+    } else {
+        SET(Clock_delay_OUT1, GET_PREV(Clock_adder_OUT1));
+    }
     /* Block: ForwardsEuler.one (ConstantBlock) */
     SET(ForwardsEuler_one_OUT1, 1);
     /* Block: ForwardsEuler.delay_value (DelayBlock) */
@@ -141,20 +149,14 @@ void cbd_step(CBDState* state) {
     } else {
         SET(ForwardsEuler_delay_value_OUT1, GET_PREV(ForwardsEuler_sum_OUT1));
     }
-    /* Block: g.const_2 (ConstantBlock) */
-    SET(g_const_2_OUT1, 2);
-    /* Block: g.const_3 (ConstantBlock) */
-    SET(g_const_3_OUT1, 3);
-    /* Block: g.const_2_2 (ConstantBlock) */
-    SET(g_const_2_2_OUT1, 2);
+    /* Block: Clock.const1 (ConstantBlock) */
+    SET(Clock_const1_OUT1, 0.001);
     /* Block: ForwardsEuler.delta_t (ConstantBlock) */
     SET(ForwardsEuler_delta_t_OUT1, 0.001);
-    /* Block: Clock.delay (DelayBlock) */
-    if (state->iteration == 0) {
-        SET(Clock_delay_OUT1, GET(Clock_const2_OUT1));
-    } else {
-        SET(Clock_delay_OUT1, GET_PREV(Clock_adder_OUT1));
-    }
+    /* Block: g.const_3 (ConstantBlock) */
+    SET(g_const_3_OUT1, 3);
+    /* Block: g.adder_2 (AdderBlock) */
+    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
     /* Block: ForwardsEuler.zero_one_flipflop (DelayBlock) */
     if (state->iteration == 0) {
         SET(ForwardsEuler_zero_one_flipflop_OUT1, GET(ForwardsEuler_zero_OUT1));
@@ -163,8 +165,6 @@ void cbd_step(CBDState* state) {
     }
     /* Block: Clock.adder (AdderBlock) */
     SET(Clock_adder_OUT1,GET(Clock_const1_OUT1) + GET(Clock_delay_OUT1));
-    /* Block: g.adder_2 (AdderBlock) */
-    SET(g_adder_2_OUT1,GET(g_const_2_OUT1) + GET(Clock_delay_OUT1));
     /* Block: g.adder (AdderBlock) */
     SET(g_adder_OUT1,GET(Clock_delay_OUT1) + GET(g_const_3_OUT1));
     /* Block: g.power (PowerBlock) */

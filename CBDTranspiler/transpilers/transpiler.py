@@ -16,7 +16,6 @@ class Transpiler:
     
     def __init__(self, cbd: CBD, target: Union[str, Path], max_history: int = 2, ignore: Any = None, create_schedules: bool = True):
         if ignore is None or cbd.getBlockName() not in ignore:
-            print(ignore)
             self.cbd = cbd.flattened(ignore)
         else:
             # if it is inside ignore
@@ -44,7 +43,6 @@ class Transpiler:
 
         self.graph_builder = GraphBuilder(self.cbd)
         self.graphs = [self.graph_builder.build(i) for i in range(2)]
-        print(self.graphs[0].to_dot())
         self.schedules = [graph.topological_sort() for graph in self.graphs]
 
     def template_ctx(self) -> dict:

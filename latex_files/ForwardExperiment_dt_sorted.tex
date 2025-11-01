@@ -5,20 +5,25 @@
 $\text{for } i = 0$
 \[
 \begin{array}{rcl}
+% Block: g.const_3 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_const\_3\_OUT1(i) = 3
+\]
 % Block: g.const_2 (ConstantBlock)
 % Constant (discrete time)
 \[
 ForwardExperiment\_g\_const\_2\_OUT1(i) = 2
 \]
+% Block: g.const_2_2 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
+\]
 % Block: Clock.const2 (ConstantBlock)
 % Constant (discrete time)
 \[
 ForwardExperiment\_Clock\_const2\_OUT1(i) = 0
-\]
-% Block: g.const_3 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_const\_3\_OUT1(i) = 3
 \]
 % Block: ForwardsEuler.delta_t (ConstantBlock)
 % Constant (discrete time)
@@ -34,11 +39,6 @@ ForwardExperiment\_zero\_OUT1(i) = 0
 % Constant (discrete time)
 \[
 ForwardExperiment\_ForwardsEuler\_zero\_OUT1(i) = 0
-\]
-% Block: g.const_2_2 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
 \]
 % Block: Clock.const1 (ConstantBlock)
 % Constant (discrete time)
@@ -72,14 +72,14 @@ ForwardExperiment\_ForwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
 ForwardExperiment\_ForwardsEuler\_one\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
-% Block: Clock.adder (AdderBlock)
-% Adder (discrete time)
-\[
-ForwardExperiment\_Clock\_adder\_OUT1(i) =ForwardExperiment\_Clock\_const1\_OUT1(i) + ForwardExperiment\_Clock\_delay\_OUT1(i)\]
 % Block: g.adder (AdderBlock)
 % Adder (discrete time)
 \[
 ForwardExperiment\_g\_adder\_OUT1(i) =ForwardExperiment\_Clock\_delay\_OUT1(i) + ForwardExperiment\_g\_const\_3\_OUT1(i)\]
+% Block: Clock.adder (AdderBlock)
+% Adder (discrete time)
+\[
+ForwardExperiment\_Clock\_adder\_OUT1(i) =ForwardExperiment\_Clock\_const1\_OUT1(i) + ForwardExperiment\_Clock\_delay\_OUT1(i)\]
 % Block: g.adder_2 (AdderBlock)
 % Adder (discrete time)
 \[
@@ -118,25 +118,10 @@ ForwardExperiment\_ForwardsEuler\_sum\_OUT1(i) =ForwardExperiment\_ForwardsEuler
 $\text{for } i > 0$
 \[
 \begin{array}{rcl}
-% Block: g.const_3 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_const\_3\_OUT1(i) = 3
-\]
-% Block: ForwardsEuler.delta_t (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_ForwardsEuler\_delta\_t\_OUT1(i) = 0.1
-\]
 % Block: g.const_2 (ConstantBlock)
 % Constant (discrete time)
 \[
 ForwardExperiment\_g\_const\_2\_OUT1(i) = 2
-\]
-% Block: g.const_2_2 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
 \]
 % Block: ForwardsEuler.delay_value (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
@@ -147,16 +132,6 @@ ForwardExperiment\_zero\_OUT1(0), & i = 0,\\[4pt]
 ForwardExperiment\_ForwardsEuler\_sum\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
-% Block: ForwardsEuler.one (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_ForwardsEuler\_one\_OUT1(i) = 1
-\]
-% Block: Clock.const1 (ConstantBlock)
-% Constant (discrete time)
-\[
-ForwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
-\]
 % Block: Clock.delay (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -166,6 +141,35 @@ ForwardExperiment\_Clock\_const2\_OUT1(0), & i = 0,\\[4pt]
 ForwardExperiment\_Clock\_adder\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
+% Block: g.const_2_2 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
+\]
+% Block: ForwardsEuler.one (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_ForwardsEuler\_one\_OUT1(i) = 1
+\]
+% Block: ForwardsEuler.delta_t (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_ForwardsEuler\_delta\_t\_OUT1(i) = 0.1
+\]
+% Block: Clock.const1 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
+\]
+% Block: g.const_3 (ConstantBlock)
+% Constant (discrete time)
+\[
+ForwardExperiment\_g\_const\_3\_OUT1(i) = 3
+\]
+% Block: g.adder_2 (AdderBlock)
+% Adder (discrete time)
+\[
+ForwardExperiment\_g\_adder\_2\_OUT1(i) =ForwardExperiment\_g\_const\_2\_OUT1(i) + ForwardExperiment\_Clock\_delay\_OUT1(i)\]
 % Block: ForwardsEuler.zero_one_flipflop (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -179,10 +183,6 @@ ForwardExperiment\_ForwardsEuler\_one\_OUT1(i - 1), & i > 0
 % Adder (discrete time)
 \[
 ForwardExperiment\_Clock\_adder\_OUT1(i) =ForwardExperiment\_Clock\_const1\_OUT1(i) + ForwardExperiment\_Clock\_delay\_OUT1(i)\]
-% Block: g.adder_2 (AdderBlock)
-% Adder (discrete time)
-\[
-ForwardExperiment\_g\_adder\_2\_OUT1(i) =ForwardExperiment\_g\_const\_2\_OUT1(i) + ForwardExperiment\_Clock\_delay\_OUT1(i)\]
 % Block: g.adder (AdderBlock)
 % Adder (discrete time)
 \[
