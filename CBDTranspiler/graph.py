@@ -6,8 +6,8 @@ from pyCBD.lib.std import DelayBlock
 
 
 class GraphBuilder:
-    def __init__(self, cbd: CBD):
-        self.cbd = cbd.flattened()
+    def  __init__(self, cbd: CBD):
+        self.cbd = cbd
         self.delay_blocks = set([block for block in self.cbd.getBlocks() if isinstance(block, DelayBlock)])
         self.normal_blocks = set([block for block in self.cbd.getBlocks() if block not in self.delay_blocks])
 
@@ -43,6 +43,9 @@ class Graph(Generic[T]):
         self.nodes = set(self.successors.keys()) | set(self.predecessors.keys())
 
     def add_edge(self, from_node: T, to_node: T) -> None:
+        if isinstance(from_node, CBD) or isinstance(to_node, CBD):
+            return
+
         self.successors[from_node].append(to_node)
         self.predecessors[to_node].append(from_node)
         self.nodes.add(from_node)

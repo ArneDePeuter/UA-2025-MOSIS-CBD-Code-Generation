@@ -30,7 +30,8 @@ class LatexTranspiler(Transpiler):
         super().__init__(
             cbd=cbd,
             target=target.__path__[0],
-            ignore=ignore
+            ignore=ignore,
+            create_schedules=cbd_type.value.endswith("SORTED")
         )
 
     @staticmethod

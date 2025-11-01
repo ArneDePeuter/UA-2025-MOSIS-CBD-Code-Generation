@@ -14,19 +14,18 @@ class Transpiler:
         max_history: Maximum history size needed (default 2 for DelayBlock)
     """
     
-    def __init__(self, cbd: CBD, target: Union[str, Path], max_history: int = 2, ignore: Any = None):
-        skip_graphs = False
-
-        if ignore is None:
-            self.cbd = cbd.flattened(ignore)
-        elif cbd.getBlockName() not in ignore:
+    def __init__(self, cbd: CBD, target: Union[str, Path], max_history: int = 2, ignore: Any = None, create_schedules: bool = True):
+        if ignore is None or cbd.getBlockName() not in ignore:
+            print(ignore)
             self.cbd = cbd.flattened(ignore)
         else:
+            # if it is inside ignore
+            # we want this cbd to be accessible through cbd.getBlocks()
+            # for backward compatibility reason
             class DummyCBD(CBD):
                 def __init__(dummy_self):
                     super().__init__("DummyCBD")
-                    dummy_self.addBlock(cbd)
-            skip_graphs = True
+                    dummy_self.addBlock(cbd.clone())
             self.cbd = DummyCBD()
 
         self.max_history = max_history
@@ -38,13 +37,14 @@ class Transpiler:
             lstrip_blocks=True,
         )
 
-        if skip_graphs:
+        if not create_schedules:
             self.graphs = None
             self.schedules = None
             return
 
         self.graph_builder = GraphBuilder(self.cbd)
         self.graphs = [self.graph_builder.build(i) for i in range(2)]
+        print(self.graphs[0].to_dot())
         self.schedules = [graph.topological_sort() for graph in self.graphs]
 
     def template_ctx(self) -> dict:

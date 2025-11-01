@@ -5,17 +5,26 @@
 $\text{for } i = 0$
 \[
 \begin{array}{rcl}
-% Block: BackwardsEuler (BackwardsEuler)
-% TODO: Implement BackwardsEuler (BackwardsEuler)
+% Block: delta_t (ConstantBlock)
+% Constant (discrete time)
+\[
+BackwardsEuler\_delta\_t\_OUT1(i) = 0.1
+\]
 % Block: zero (ConstantBlock)
 % Constant (discrete time)
 \[
 BackwardsEuler\_zero\_OUT1(i) = 0
 \]
-% Block: delta_t (ConstantBlock)
-% Constant (discrete time)
+% Block: BackwardsEuler (BackwardsEuler)
+% TODO: Implement BackwardsEuler (BackwardsEuler)
+% Block: delay_input (DelayBlock)
+% Delay (discrete time; one-sample z^{-1})
 \[
-BackwardsEuler\_delta\_t\_OUT1(i) = 0.1
+BackwardsEuler\_delay\_input\_OUT1(i) =
+\begin{cases}
+BackwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
+BackwardsEuler\_IN1(i - 1), & i > 0
+\end{cases}
 \]
 % Block: delay_sum (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
@@ -24,15 +33,6 @@ BackwardsEuler\_delay\_sum\_OUT1(i) =
 \begin{cases}
 BackwardsEuler\_IC(0), & i = 0,\\[4pt]
 BackwardsEuler\_sum\_OUT1(i - 1), & i > 0
-\end{cases}
-\]
-% Block: delay_input (DelayBlock)
-% Delay (discrete time; one-sample z^{-1})
-\[
-BackwardsEuler\_delay\_input\_OUT1(i) =
-\begin{cases}
-BackwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
-BackwardsEuler\_IN1(i - 1), & i > 0
 \end{cases}
 \]
 % Block: prod (ProductBlock)
@@ -49,8 +49,11 @@ BackwardsEuler\_sum\_OUT1(i) =BackwardsEuler\_delay\_sum\_OUT1(i) + BackwardsEul
 $\text{for } i > 0$
 \[
 \begin{array}{rcl}
-% Block: BackwardsEuler (BackwardsEuler)
-% TODO: Implement BackwardsEuler (BackwardsEuler)
+% Block: delta_t (ConstantBlock)
+% Constant (discrete time)
+\[
+BackwardsEuler\_delta\_t\_OUT1(i) = 0.1
+\]
 % Block: delay_sum (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -60,11 +63,8 @@ BackwardsEuler\_IC(0), & i = 0,\\[4pt]
 BackwardsEuler\_sum\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
-% Block: delta_t (ConstantBlock)
-% Constant (discrete time)
-\[
-BackwardsEuler\_delta\_t\_OUT1(i) = 0.1
-\]
+% Block: BackwardsEuler (BackwardsEuler)
+% TODO: Implement BackwardsEuler (BackwardsEuler)
 % Block: delay_input (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[

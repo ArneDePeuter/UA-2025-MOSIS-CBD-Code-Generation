@@ -5,15 +5,15 @@
 $\text{for } i = 0$
 \[
 \begin{array}{rcl}
-% Block: const1 (ConstantBlock)
-% Constant (discrete time)
-\[
-counter\_const1\_OUT1(i) = 1
-\]
 % Block: const2 (ConstantBlock)
 % Constant (discrete time)
 \[
 counter\_const2\_OUT1(i) = 0
+\]
+% Block: const1 (ConstantBlock)
+% Constant (discrete time)
+\[
+counter\_const1\_OUT1(i) = 1
 \]
 % Block: delay (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
@@ -34,11 +34,6 @@ counter\_adder\_OUT1(i) =counter\_const1\_OUT1(i) + counter\_delay\_OUT1(i)\]
 $\text{for } i > 0$
 \[
 \begin{array}{rcl}
-% Block: const1 (ConstantBlock)
-% Constant (discrete time)
-\[
-counter\_const1\_OUT1(i) = 1
-\]
 % Block: delay (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -47,6 +42,11 @@ counter\_delay\_OUT1(i) =
 counter\_const2\_OUT1(0), & i = 0,\\[4pt]
 counter\_adder\_OUT1(i - 1), & i > 0
 \end{cases}
+\]
+% Block: const1 (ConstantBlock)
+% Constant (discrete time)
+\[
+counter\_const1\_OUT1(i) = 1
 \]
 % Block: adder (AdderBlock)
 % Adder (discrete time)

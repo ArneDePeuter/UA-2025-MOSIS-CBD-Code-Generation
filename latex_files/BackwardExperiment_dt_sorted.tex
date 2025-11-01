@@ -5,15 +5,25 @@
 $\text{for } i = 0$
 \[
 \begin{array}{rcl}
+% Block: g.const_2_2 (ConstantBlock)
+% Constant (discrete time)
+\[
+BackwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
+\]
 % Block: Clock.const2 (ConstantBlock)
 % Constant (discrete time)
 \[
 BackwardExperiment\_Clock\_const2\_OUT1(i) = 0
 \]
-% Block: g.const_2_2 (ConstantBlock)
+% Block: g.const_2 (ConstantBlock)
 % Constant (discrete time)
 \[
-BackwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
+BackwardExperiment\_g\_const\_2\_OUT1(i) = 2
+\]
+% Block: zero (ConstantBlock)
+% Constant (discrete time)
+\[
+BackwardExperiment\_zero\_OUT1(i) = 0
 \]
 % Block: BackwardsEuler.zero (ConstantBlock)
 % Constant (discrete time)
@@ -25,11 +35,6 @@ BackwardExperiment\_BackwardsEuler\_zero\_OUT1(i) = 0
 \[
 BackwardExperiment\_g\_const\_3\_OUT1(i) = 3
 \]
-% Block: g.const_2 (ConstantBlock)
-% Constant (discrete time)
-\[
-BackwardExperiment\_g\_const\_2\_OUT1(i) = 2
-\]
 % Block: BackwardsEuler.delta_t (ConstantBlock)
 % Constant (discrete time)
 \[
@@ -40,11 +45,6 @@ BackwardExperiment\_BackwardsEuler\_delta\_t\_OUT1(i) = 0.1
 \[
 BackwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
 \]
-% Block: zero (ConstantBlock)
-% Constant (discrete time)
-\[
-BackwardExperiment\_zero\_OUT1(i) = 0
-\]
 % Block: Clock.delay (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -52,15 +52,6 @@ BackwardExperiment\_Clock\_delay\_OUT1(i) =
 \begin{cases}
 BackwardExperiment\_Clock\_const2\_OUT1(0), & i = 0,\\[4pt]
 BackwardExperiment\_Clock\_adder\_OUT1(i - 1), & i > 0
-\end{cases}
-\]
-% Block: BackwardsEuler.delay_input (DelayBlock)
-% Delay (discrete time; one-sample z^{-1})
-\[
-BackwardExperiment\_BackwardsEuler\_delay\_input\_OUT1(i) =
-\begin{cases}
-BackwardExperiment\_BackwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
-BackwardExperiment\_g\_product\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
 % Block: BackwardsEuler.delay_sum (DelayBlock)
@@ -72,10 +63,15 @@ BackwardExperiment\_zero\_OUT1(0), & i = 0,\\[4pt]
 BackwardExperiment\_BackwardsEuler\_sum\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
-% Block: Clock.adder (AdderBlock)
-% Adder (discrete time)
+% Block: BackwardsEuler.delay_input (DelayBlock)
+% Delay (discrete time; one-sample z^{-1})
 \[
-BackwardExperiment\_Clock\_adder\_OUT1(i) =BackwardExperiment\_Clock\_const1\_OUT1(i) + BackwardExperiment\_Clock\_delay\_OUT1(i)\]
+BackwardExperiment\_BackwardsEuler\_delay\_input\_OUT1(i) =
+\begin{cases}
+BackwardExperiment\_BackwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
+BackwardExperiment\_g\_product\_OUT1(i - 1), & i > 0
+\end{cases}
+\]
 % Block: g.adder_2 (AdderBlock)
 % Adder (discrete time)
 \[
@@ -84,6 +80,10 @@ BackwardExperiment\_g\_adder\_2\_OUT1(i) =BackwardExperiment\_g\_const\_2\_OUT1(
 % Adder (discrete time)
 \[
 BackwardExperiment\_g\_adder\_OUT1(i) =BackwardExperiment\_Clock\_delay\_OUT1(i) + BackwardExperiment\_g\_const\_3\_OUT1(i)\]
+% Block: Clock.adder (AdderBlock)
+% Adder (discrete time)
+\[
+BackwardExperiment\_Clock\_adder\_OUT1(i) =BackwardExperiment\_Clock\_const1\_OUT1(i) + BackwardExperiment\_Clock\_delay\_OUT1(i)\]
 % Block: BackwardsEuler.prod (ProductBlock)
 % Product (discrete time)
 \[
@@ -114,11 +114,6 @@ BackwardExperiment\_g\_product\_OUT1(i) =BackwardExperiment\_g\_adder\_2\_OUT1(i
 $\text{for } i > 0$
 \[
 \begin{array}{rcl}
-% Block: g.const_2 (ConstantBlock)
-% Constant (discrete time)
-\[
-BackwardExperiment\_g\_const\_2\_OUT1(i) = 2
-\]
 % Block: BackwardsEuler.delay_input (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -127,6 +122,11 @@ BackwardExperiment\_BackwardsEuler\_delay\_input\_OUT1(i) =
 BackwardExperiment\_BackwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
 BackwardExperiment\_g\_product\_OUT1(i - 1), & i > 0
 \end{cases}
+\]
+% Block: BackwardsEuler.delta_t (ConstantBlock)
+% Constant (discrete time)
+\[
+BackwardExperiment\_BackwardsEuler\_delta\_t\_OUT1(i) = 0.1
 \]
 % Block: Clock.delay (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
@@ -137,21 +137,6 @@ BackwardExperiment\_Clock\_const2\_OUT1(0), & i = 0,\\[4pt]
 BackwardExperiment\_Clock\_adder\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
-% Block: g.const_2_2 (ConstantBlock)
-% Constant (discrete time)
-\[
-BackwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
-\]
-% Block: g.const_3 (ConstantBlock)
-% Constant (discrete time)
-\[
-BackwardExperiment\_g\_const\_3\_OUT1(i) = 3
-\]
-% Block: BackwardsEuler.delta_t (ConstantBlock)
-% Constant (discrete time)
-\[
-BackwardExperiment\_BackwardsEuler\_delta\_t\_OUT1(i) = 0.1
-\]
 % Block: BackwardsEuler.delay_sum (DelayBlock)
 % Delay (discrete time; one-sample z^{-1})
 \[
@@ -161,37 +146,52 @@ BackwardExperiment\_zero\_OUT1(0), & i = 0,\\[4pt]
 BackwardExperiment\_BackwardsEuler\_sum\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
+% Block: g.const_2_2 (ConstantBlock)
+% Constant (discrete time)
+\[
+BackwardExperiment\_g\_const\_2\_2\_OUT1(i) = 2
+\]
+% Block: g.const_2 (ConstantBlock)
+% Constant (discrete time)
+\[
+BackwardExperiment\_g\_const\_2\_OUT1(i) = 2
+\]
 % Block: Clock.const1 (ConstantBlock)
 % Constant (discrete time)
 \[
 BackwardExperiment\_Clock\_const1\_OUT1(i) = 0.1
 \]
-% Block: g.adder_2 (AdderBlock)
-% Adder (discrete time)
+% Block: g.const_3 (ConstantBlock)
+% Constant (discrete time)
 \[
-BackwardExperiment\_g\_adder\_2\_OUT1(i) =BackwardExperiment\_g\_const\_2\_OUT1(i) + BackwardExperiment\_Clock\_delay\_OUT1(i)\]
-% Block: g.adder (AdderBlock)
-% Adder (discrete time)
-\[
-BackwardExperiment\_g\_adder\_OUT1(i) =BackwardExperiment\_Clock\_delay\_OUT1(i) + BackwardExperiment\_g\_const\_3\_OUT1(i)\]
+BackwardExperiment\_g\_const\_3\_OUT1(i) = 3
+\]
 % Block: BackwardsEuler.prod (ProductBlock)
 % Product (discrete time)
 \[
 BackwardExperiment\_BackwardsEuler\_prod\_OUT1(i) =BackwardExperiment\_BackwardsEuler\_delta\_t\_OUT1(i) \cdot BackwardExperiment\_BackwardsEuler\_delay\_input\_OUT1(i)\]
+% Block: g.adder_2 (AdderBlock)
+% Adder (discrete time)
+\[
+BackwardExperiment\_g\_adder\_2\_OUT1(i) =BackwardExperiment\_g\_const\_2\_OUT1(i) + BackwardExperiment\_Clock\_delay\_OUT1(i)\]
 % Block: Clock.adder (AdderBlock)
 % Adder (discrete time)
 \[
 BackwardExperiment\_Clock\_adder\_OUT1(i) =BackwardExperiment\_Clock\_const1\_OUT1(i) + BackwardExperiment\_Clock\_delay\_OUT1(i)\]
+% Block: g.adder (AdderBlock)
+% Adder (discrete time)
+\[
+BackwardExperiment\_g\_adder\_OUT1(i) =BackwardExperiment\_Clock\_delay\_OUT1(i) + BackwardExperiment\_g\_const\_3\_OUT1(i)\]
+% Block: BackwardsEuler.sum (AdderBlock)
+% Adder (discrete time)
+\[
+BackwardExperiment\_BackwardsEuler\_sum\_OUT1(i) =BackwardExperiment\_BackwardsEuler\_delay\_sum\_OUT1(i) + BackwardExperiment\_BackwardsEuler\_prod\_OUT1(i)\]
 % Block: g.power (PowerBlock)
 % Power (discrete time)
 \[
 BackwardExperiment\_g\_power\_OUT1(i) =
 \big( BackwardExperiment\_g\_adder\_OUT1(i) \big)^{\,BackwardExperiment\_g\_const\_2\_2\_OUT1(i)}
 \]
-% Block: BackwardsEuler.sum (AdderBlock)
-% Adder (discrete time)
-\[
-BackwardExperiment\_BackwardsEuler\_sum\_OUT1(i) =BackwardExperiment\_BackwardsEuler\_delay\_sum\_OUT1(i) + BackwardExperiment\_BackwardsEuler\_prod\_OUT1(i)\]
 % Block: g.inverter (InverterBlock)
 % Inverter (discrete time)
 \[

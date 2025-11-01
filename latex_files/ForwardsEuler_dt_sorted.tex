@@ -5,13 +5,20 @@
 $\text{for } i = 0$
 \[
 \begin{array}{rcl}
+% Block: delay_value (DelayBlock)
+% Delay (discrete time; one-sample z^{-1})
+\[
+ForwardsEuler\_delay\_value\_OUT1(i) =
+\begin{cases}
+ForwardsEuler\_IC(0), & i = 0,\\[4pt]
+ForwardsEuler\_sum\_OUT1(i - 1), & i > 0
+\end{cases}
+\]
 % Block: zero (ConstantBlock)
 % Constant (discrete time)
 \[
 ForwardsEuler\_zero\_OUT1(i) = 0
 \]
-% Block: ForwardsEuler (ForwardsEuler)
-% TODO: Implement ForwardsEuler (ForwardsEuler)
 % Block: delta_t (ConstantBlock)
 % Constant (discrete time)
 \[
@@ -24,15 +31,6 @@ ForwardsEuler\_zero\_one\_flipflop\_OUT1(i) =
 \begin{cases}
 ForwardsEuler\_zero\_OUT1(0), & i = 0,\\[4pt]
 ForwardsEuler\_one\_OUT1(i - 1), & i > 0
-\end{cases}
-\]
-% Block: delay_value (DelayBlock)
-% Delay (discrete time; one-sample z^{-1})
-\[
-ForwardsEuler\_delay\_value\_OUT1(i) =
-\begin{cases}
-ForwardsEuler\_IC(0), & i = 0,\\[4pt]
-ForwardsEuler\_sum\_OUT1(i - 1), & i > 0
 \end{cases}
 \]
 % Block: product (ProductBlock)
@@ -53,8 +51,15 @@ ForwardsEuler\_sum\_OUT1(i) =ForwardsEuler\_product\_2\_OUT1(i) + ForwardsEuler\
 $\text{for } i > 0$
 \[
 \begin{array}{rcl}
-% Block: ForwardsEuler (ForwardsEuler)
-% TODO: Implement ForwardsEuler (ForwardsEuler)
+% Block: delay_value (DelayBlock)
+% Delay (discrete time; one-sample z^{-1})
+\[
+ForwardsEuler\_delay\_value\_OUT1(i) =
+\begin{cases}
+ForwardsEuler\_IC(0), & i = 0,\\[4pt]
+ForwardsEuler\_sum\_OUT1(i - 1), & i > 0
+\end{cases}
+\]
 % Block: delta_t (ConstantBlock)
 % Constant (discrete time)
 \[
@@ -64,15 +69,6 @@ ForwardsEuler\_delta\_t\_OUT1(i) = 0.1
 % Constant (discrete time)
 \[
 ForwardsEuler\_one\_OUT1(i) = 1
-\]
-% Block: delay_value (DelayBlock)
-% Delay (discrete time; one-sample z^{-1})
-\[
-ForwardsEuler\_delay\_value\_OUT1(i) =
-\begin{cases}
-ForwardsEuler\_IC(0), & i = 0,\\[4pt]
-ForwardsEuler\_sum\_OUT1(i - 1), & i > 0
-\end{cases}
 \]
 % Block: product (ProductBlock)
 % Product (discrete time)
